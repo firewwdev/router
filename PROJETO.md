@@ -13,8 +13,8 @@ Concluído:
 - formatador de Uri em route
 - verificador se a Uri contém parâmetro em route
 
-
-
 Em andamento:
+
+- terminar a função de dispatch que executa o metodo/closure
 
 Próximo passo:

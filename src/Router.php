@@ -10,7 +10,7 @@ class Router
 {
 
     public function __construct(
-        public RouteCollection $routeCollection = new RouteCollection
+        private RouteCollection $routeCollection = new RouteCollection
     )
     {}
 
@@ -22,6 +22,17 @@ class Router
 
         $this -> routeCollection -> registerRoute($route);
 
+    }
+
+    // -> Função que executa a ação definida na rota em $routeCollection (VALIDAÇÃO É BOM FAZER SEPARADO - SOMENTE EXECUCAO)
+    public function dispatch()
+    {
+        $routes = $this -> routeCollection -> getRoutes(); // -> Recebe as rotas registradas
+    }
+
+    // -> Função temporaria para retornar as rotas registradas e nao deixar o $this -> routeCollection publico
+    public function getRoutes(){
+        return $this -> routeCollection -> getRoutes();
     }
 
 }
