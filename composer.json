@@ -1,0 +1,16 @@
+{
+    "name": "gabriel.santos/router",
+    "autoload": {
+        "psr-4": {
+            "Firewwdev\\Router\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Gabriel Gomes",
+            "email": "gg5850523@gmail.com"
+        }
+    ],
+    
+    "require": {}
+}
