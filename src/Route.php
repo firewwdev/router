@@ -9,10 +9,15 @@ class Route
 
     private HttpMethod $method;
     private string $uri;
-    private mixed $handler;
+    private mixed $handler; 
     private bool $hasParameters = false;
 
-    public function __construct(HttpMethod $method, string $uri, array | callable $handler)
+    public function __construct(
+        HttpMethod $method, 
+        string $uri, 
+        callable $handler // -> Pode ser Callable Array ex: [Usuario::class, 'index'] 
+        // -> Precisa ser um objeto ou uma classe válida que contenha um método definido como uma string no segundo parâmetro
+    )
     {
         $this -> method = $method;
         $this -> uri = $uri;
@@ -63,9 +68,20 @@ class Route
         return $this -> formatUri($this -> uri);
     }
 
+    public function getHandler(): callable
+    {
+        return $this -> handler;
+    }
+
+    // -> Retorna um valor booleano se a rota contém parâmetros
     public function getHasParameters(): bool
     {
         return $this -> hasParameters;
+    }
+
+    public function returnSelf()
+    {
+        return $this;
     }
 
 }
