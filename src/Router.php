@@ -33,13 +33,22 @@ class Router
         $routes = $this -> routeCollection -> getRoutes(); // -> Recebe as rotas registradas
 
         // -> Retorna uma rota, se não for encontrada retorna null
-        $route = $this -> routeMatcher -> matcher($routes);
+        $route = $this -> routeMatcher -> matcher($routes)['route'] ?? null;
+        $parameters = $this -> routeMatcher -> matcher($routes)['parameters'] ?? null;
 
         if($route === null){
             return;
         }
 
-        $response = $route -> getHandler()();
+        // -> Verifica se a rota contém parâmetros
+        if($route -> getHasParameters()){
+
+            // -> Passa os parâmetros usando Spread Operador - desenpacota o array dentro da função
+            $response = $route -> getHandler()(...$parameters);
+
+        }else{
+            $response = $route -> getHandler()();
+        }
 
         echo $response;
 
