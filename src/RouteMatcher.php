@@ -12,8 +12,7 @@ class RouteMatcher
 
         $request_uri = $_SERVER['REQUEST_URI'];
         $request_uri = explode('/', trim($request_uri, '/')); 
-        
-        $parameters = [];                     
+                             
 
         foreach($routes as $routes_key => $routes_value){
             
@@ -21,9 +20,15 @@ class RouteMatcher
 
             // Valida cada vez que o path_segment da Uri bate com o da rota
             $valido = 0;
+            $parameters = [];
 
             foreach($route as $route_key => $route_value){
 
+                // -> Valida se o método da requisição bate com o método registrado na rota
+                if($_SERVER['REQUEST_METHOD'] !== $routes_value -> getMethod() -> value){
+                    $valido = 0;
+                    continue;
+                }
 
                 // -> Valida se a $request_uri é igual a $uri definida na rota
                 // true = retorna a própria rota

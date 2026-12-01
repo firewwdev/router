@@ -27,18 +27,35 @@ class Router
 
     }
 
-    // -> Função que executa a ação definida na rota em $routeCollection (VALIDAÇÃO É BOM FAZER SEPARADO - SOMENTE EXECUCAO)
+    // -> Registra rota do método http GET
+    public function post(string $uri, callable $handler): void
+    {
+
+        $route = new Route(HttpMethod::POST, $uri, $handler);
+
+        // -> Registra a rota em $routes[] do $this -> RouteCollection
+        $this -> routeCollection -> registerRoute($route);
+
+    }
+
+    // -> Função que executa a ação definida na rota em $routeCollection
     public function dispatch()
     {
         $routes = $this -> routeCollection -> getRoutes(); // -> Recebe as rotas registradas
 
         // -> Retorna uma rota, se não for encontrada retorna null
-        $route = $this -> routeMatcher -> matcher($routes)['route'] ?? null;
-        $parameters = $this -> routeMatcher -> matcher($routes)['parameters'] ?? null;
+        $route_founded = $this -> routeMatcher -> matcher($routes) ?? null;
 
-        if($route === null){
+        // -> Verifica se alguma rota foi encontrada
+        if($route_founded === null){
+            echo 'Nenhuma rota encontrada.';
+            http_response_code(404);
             return;
         }
+
+        // -> Recebe um array com os parâmetros existentes
+        $route = $route_founded['route'];
+        $parameters = $route_founded['parameters'];
 
         // -> Verifica se a rota contém parâmetros
         if($route -> getHasParameters()){
