@@ -9,7 +9,7 @@ class User
 
     public function oi()
     {
-        return 'Oi tudo bem.';
+        return 'Requisição do tipo GET.';
     }
 
     public function nome(string $nome)
@@ -19,7 +19,7 @@ class User
 
     public function teste()
     {
-        return 'teste';
+        return 'Requisição do tipo POST.';
     }
 
 }

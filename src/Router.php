@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Firewwdev\Router;
 
 use Firewwdev\Router\Route;
