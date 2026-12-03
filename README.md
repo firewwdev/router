@@ -33,16 +33,9 @@ composer install
 vendor/bin/phpunit
 ```
 
-### Instalando diretamente do GitHub com Composer
+### Instalando pelo Composer
 
-Enquanto o pacote não estiver publicado no Packagist, adicione o repositório GitHub à configuração do seu projeto e instale a branch `main`:
-
-```bash
-composer config repositories.router vcs https://github.com/firewwdev/router
-composer require fireww.dev/router:dev-main
-```
-
-Quando o pacote estiver publicado no Packagist, a instalação poderá ser feita diretamente pelo nome e pela versão publicada:
+O pacote está publicado no Packagist e pode ser instalado diretamente:
 
 ```bash
 composer require fireww.dev/router
