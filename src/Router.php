@@ -83,7 +83,6 @@ class Router
 
         // -> Verifica se alguma rota foi encontrada
         if($route_founded === null){
-            echo 'Nenhuma rota encontrada.';
             http_response_code(404);
             return;
         }

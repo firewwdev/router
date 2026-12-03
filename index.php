@@ -9,19 +9,20 @@ use Firewwdev\Router\RouteMatcher;
 class User
 {
 
-    public function oi()
+    public function get()
     {
         return 'Requisição do tipo GET.';
     }
 
+    public function post()
+    {
+        return 'Requisição do tipo POST.';
+    }
+
+
     public function nome(string $nome)
     {
         return "<h1>Olá, $nome.";
-    }
-
-    public function teste()
-    {
-        return 'Requisição do tipo POST.';
     }
 
 }
@@ -36,8 +37,8 @@ $router = new Router(
 
 $user = new User();
 
-$router -> get('/oi', [$user, 'oi']);
-$router -> post('/oi', [$user, 'teste']);
+$router -> get('/get', [$user, 'get']);
+$router -> post('/post', [$user, 'post']);
 $router -> get('/nome/{nome}', [$user, 'nome']);
 
 $router -> dispatch();
