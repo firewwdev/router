@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Firewwdev\Router;
 
+// Dependências
 use Firewwdev\Router\Route;
 use Firewwdev\Router\RouteCollection;
 use Firewwdev\Router\RouteMatcher;
 use Firewwdev\Router\HttpMethod;
+
+// Exceptions
+use Firewwdev\Router\Exceptions\RouteNotFoundException;
 
 class Router
 {
@@ -74,7 +78,7 @@ class Router
     }
 
     // -> Função que executa a ação definida na rota em $routeCollection
-    public function dispatch()
+    public function dispatch(): mixed
     {
         $routes = $this -> routeCollection -> getRoutes(); // -> Recebe as rotas registradas
 
@@ -83,8 +87,7 @@ class Router
 
         // -> Verifica se alguma rota foi encontrada
         if($route_founded === null){
-            http_response_code(404);
-            return;
+            throw new RouteNotFoundException;
         }
 
         // -> Recebe um array com os parâmetros existentes
@@ -101,7 +104,7 @@ class Router
             $response = $route -> getHandler()();
         }
 
-        echo $response;
+        return $response;
 
     }
 

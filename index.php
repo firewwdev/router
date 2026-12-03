@@ -41,4 +41,4 @@ $router -> get('/get', [$user, 'get']);
 $router -> post('/post', [$user, 'post']);
 $router -> get('/nome/{nome}', [$user, 'nome']);
 
-$router -> dispatch();
+echo $router -> dispatch();
