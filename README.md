@@ -1,24 +1,24 @@
-# Router PHP
+# 🚦 Router PHP
 
 Router HTTP simples em PHP para registrar rotas, comparar método e URI e executar callbacks.
 
-## Recursos
+## ✨ Recursos
 
 - Rotas estáticas e dinâmicas, com parâmetros como `/usuarios/{id}`.
 - Métodos HTTP: GET, POST, PUT, PATCH e DELETE.
 - Define o status HTTP 404 sem corpo quando nenhuma rota corresponde.
 - Callbacks e métodos de controllers como handlers.
 
-## Requisitos
+## 📋 Requisitos
 
 - PHP 8.1 ou superior, abaixo da versão 9.
 - Composer.
 
 > Para executar os testes de desenvolvimento com PHPUnit 13, use PHP 8.4.1 ou superior. A biblioteca em si requer PHP 8.1 ou superior.
 
-## Instalação
+## 📦 Instalação
 
-### Clonando o repositório
+### 📥 Clonando o repositório
 
 ```bash
 git clone https://github.com/firewwdev/router.git
@@ -33,7 +33,7 @@ composer install
 vendor/bin/phpunit
 ```
 
-### Instalando pelo Composer
+### 🧩 Instalando pelo Composer
 
 O pacote está publicado no Packagist e pode ser instalado diretamente:
 
@@ -41,7 +41,7 @@ O pacote está publicado no Packagist e pode ser instalado diretamente:
 composer require fireww.dev/router
 ```
 
-## Uso básico
+## 🚀 Uso básico
 
 Crie um router, registre rotas e execute `dispatch()`:
 
@@ -70,7 +70,7 @@ $router->dispatch();
 
 O nome dentro de `{}` é capturado da URI e passado como argumento ao handler.
 
-## Executando o exemplo
+## ▶️ Executando o exemplo
 
 Depois de clonar o repositório e instalar as dependências, inicie o servidor PHP embutido na raiz do projeto:
 
@@ -92,27 +92,27 @@ Para testar o POST no terminal:
 curl.exe -X POST http://127.0.0.1:8000/post
 ```
 
-## Exemplos de resposta
+## 💬 Exemplos de resposta
 
-### GET `/get`
+### ✅ GET `/get`
 
 ```text
 Requisição do tipo GET.
 ```
 
-### GET `/nome/Gabriel`
+### 👤 GET `/nome/Gabriel`
 
 ```html
 <h1>Olá, Gabriel.
 ```
 
-### POST `/post`
+### 📤 POST `/post`
 
 ```text
 Requisição do tipo POST.
 ```
 
-## Testes
+## 🧪 Testes
 
 Os testes automatizados usam PHPUnit. Com PHP 8.4.1 ou superior e as dependências instaladas, execute:
 
