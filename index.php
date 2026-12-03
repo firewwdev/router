@@ -3,6 +3,8 @@
 require_once __DIR__ . '/vendor/autoload.php';
 
 use Firewwdev\Router\Router;
+use Firewwdev\Router\RouteCollection;
+use Firewwdev\Router\RouteMatcher;
 
 class User
 {
@@ -24,7 +26,14 @@ class User
 
 }
 
-$router = new Router();
+$routeCollection = new RouteCollection();
+$routeMatcher = new RouteMatcher();
+
+$router = new Router(
+    $routeCollection,
+    $routeMatcher
+);
+
 $user = new User();
 
 $router -> get('/oi', [$user, 'oi']);

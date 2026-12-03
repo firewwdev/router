@@ -1,43 +1,80 @@
 # Andamento do projeto
 
-## Regra contra excesso de funcionalidade
+## Visão geral
 
-Antes de adicionar algo, avaliar:
+O projeto é um pequeno router HTTP em PHP. Ele registra rotas com método, URI e callback, compara a requisição atual com as rotas registradas e executa o handler correspondente.
 
-1. Isso é necessário para o Router funcionar?
-2. Isso está dentro da versão atual?
-3. Existe alguma tarefa mais importante pendente?
+- Linguagem: PHP
+- Gerenciador de dependências: Composer
+- Namespace: `Firewwdev\Router`
+- Autoload PSR-4: `Firewwdev\Router\` -> `src/`
 
-## Concluído
+## Estrutura atual
 
-- Configuração do Composer e autoload.
-- Classes `Route` e `RouteCollection` para representar e registrar rotas.
-- Formatação da URI em segmentos e identificação de segmentos de parâmetro, como `{nome}`.
-- Enum `HttpMethod` com os métodos HTTP iniciais.
-- API básica `Router::get()` para registrar rotas GET.
-- API `Router::post()` para registrar rotas POST.
-- Estrutura inicial de `Router::dispatch()`.
-- `RouteMatcher` compara o método HTTP e os segmentos da requisição com os de cada rota, reconhecendo parâmetros.
-- Os parâmetros são armazenados separadamente para cada rota candidata.
-- O matcher retorna a rota encontrada e seus parâmetros, ou `null` se não houver correspondência.
-- O `dispatch()` chama o matcher uma vez, executa o handler encontrado e passa os parâmetros capturados.
-- Quando não há correspondência, o `dispatch()` define o status HTTP 404 e informa que nenhuma rota foi encontrada.
-- Atualmente, o Router registra rotas GET e POST; métodos sem rota correspondente, como PUT ou DELETE, retornam 404.
-- Exemplo no `index.php` com rotas GET estática (`/oi`) e dinâmica (`/nome/{nome}`), além de uma rota POST (`/oi`).
-- Teste manual das rotas de exemplo e de uma requisição sem correspondência.
-- Teste manual confirmando que métodos além de GET e POST não encontram rota e retornam 404.
+- `src/Route.php`: representa uma rota, valida parâmetros na URI e fornece método, URI, handler e segmentos formatados.
+- `src/RouteCollection.php`: mantém e retorna os objetos `Route` registrados.
+- `src/HttpMethod.php`: enum com os métodos `GET`, `POST`, `PUT`, `PATCH` e `DELETE`.
+- `src/RouteMatcher.php`: usa `REQUEST_METHOD` e o caminho de `REQUEST_URI`, reconhece segmentos dinâmicos como `{nome}` e retorna a rota com seus parâmetros.
+- `src/Router.php`: expõe `get()`, `post()`, `put()`, `patch()` e `delete()`, e executa `dispatch()`.
+- `tests/RouteMatcherTest.php`: testa parâmetros entre rotas candidatas, múltiplos parâmetros, query string e caminhos/métodos sem correspondência.
+- `tests/RouterTest.php`: testa execução do handler, passagem de parâmetros, resposta 404 e despacho dos métodos HTTP suportados.
+- `phpunit.xml`: configura o autoload e a pasta de testes do PHPUnit.
+- `index.php`: exemplo executável com rotas GET, POST e uma rota dinâmica.
+- `README.md`: descreve brevemente as versões planejadas do projeto.
+- `composer.json`: configura o autoload PSR-4, o autoload de testes e o PHPUnit como dependência de desenvolvimento.
+- `composer.lock`: registra as versões instaladas das dependências.
 
-## Em andamento
+## Comportamento implementado
 
-- Validar que parâmetros de uma rota que falha não aparecem no resultado de outra rota candidata.
+- O Composer configura o autoload das classes do projeto.
+- `RouteCollection::registerRoute()` registra objetos `Route`.
+- `Router` registra rotas GET, POST, PUT, PATCH e DELETE.
+- `Router` recebe `RouteCollection` e `RouteMatcher` por injeção no construtor.
+- `Route` detecta segmentos dinâmicos no formato `{nome}`.
+- `RouteMatcher` compara:
+  - o método HTTP da requisição;
+  - a quantidade de segmentos da URI;
+  - os segmentos estáticos;
+  - os segmentos dinâmicos.
+- `RouteMatcher` remove a query string de `REQUEST_URI` com `parse_url()` antes de comparar os segmentos.
+- Ao encontrar uma rota, o matcher retorna um array com `route` e `parameters`.
+- O dispatch executa o handler sem parâmetros para rotas estáticas.
+- Para rotas dinâmicas, o dispatch usa o spread operator para passar os parâmetros capturados ao handler.
+- Quando não encontra rota, o router envia o status HTTP 404 e a mensagem `Nenhuma rota encontrada.`.
+- Um método ou caminho sem rota correspondente retorna 404.
+- O exemplo atual define:
+  - `GET /oi`: retorna `Requisição do tipo GET.`;
+  - `POST /oi`: retorna `Requisição do tipo POST.`;
+  - `GET /nome/{nome}`: retorna uma saudação com o nome informado.
 
-## Pendências da versão atual
+## Estado atual
 
-- Separar o caminho da query string antes de comparar a URI; `REQUEST_URI` pode conter ambos.
+### Concluído
+
+- Estrutura básica das classes do router.
+- Autoload PSR-4 configurado pelo Composer.
+- Registro de rotas GET, POST, PUT, PATCH e DELETE.
+- Representação de métodos HTTP por enum.
+- Comparação de método e quantidade de segmentos.
+- Suporte a rotas estáticas e dinâmicas.
+- Captura de parâmetros de segmentos dinâmicos.
+- Execução de callbacks e métodos de controller.
+- Resposta 404 sem correspondência.
+- Separação do caminho da query string em `RouteMatcher`.
+- Exemplo manual em `index.php`.
+- Requisição POST real no exemplo validada manualmente.
+- Comportamento de URI raiz e barras finais validado manualmente.
+- Todos os arquivos PHP principais passaram na verificação de sintaxe.
+- PHPUnit configurado para descobrir os testes na pasta `tests/`.
+- Suíte PHPUnit aprovada: testes para isolamento e captura de parâmetros, query string, método/caminho incompatível, execução do handler, resposta 404 e despacho de GET, POST, PUT, PATCH e DELETE (13 testes, 20 verificações).
+- PHPUnit 13.4.8 executado com PHP 8.4.25; essa versão do PHPUnit requer PHP 8.4.1 ou superior.
+
+### Em andamento
+
+- Ampliar a cobertura automatizada para os demais comportamentos do router.
+
+### Pendências da versão atual
 
 ## Próximos passos
 
-1. Testar que parâmetros de uma rota que falha não aparecem no resultado de outra rota candidata.
-2. Separar caminho e query string no matcher.
-3. Validar o comportamento da rota POST com uma requisição POST.
-4. Depois da versão básica estar estável, avançar para middleware e funcionalidades planejadas para versões posteriores.
+1. Depois de estabilizar a versão básica, implementar middleware e outras funcionalidades das versões posteriores.

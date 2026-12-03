@@ -13,8 +13,8 @@ class Router
 {
 
     public function __construct(
-        private RouteCollection $routeCollection = new RouteCollection,
-        private RouteMatcher $routeMatcher = new RouteMatcher
+        private RouteCollection $routeCollection,
+        private RouteMatcher $routeMatcher
     )
     {}
 
@@ -34,6 +34,39 @@ class Router
     {
 
         $route = new Route(HttpMethod::POST, $uri, $handler);
+
+        // -> Registra a rota em $routes[] do $this -> RouteCollection
+        $this -> routeCollection -> registerRoute($route);
+
+    }
+
+    // -> Registra rota do método http GET
+    public function put(string $uri, callable $handler): void
+    {
+
+        $route = new Route(HttpMethod::PUT, $uri, $handler);
+
+        // -> Registra a rota em $routes[] do $this -> RouteCollection
+        $this -> routeCollection -> registerRoute($route);
+
+    }
+
+    // -> Registra rota do método http GET
+    public function patch(string $uri, callable $handler): void
+    {
+
+        $route = new Route(HttpMethod::PATCH, $uri, $handler);
+
+        // -> Registra a rota em $routes[] do $this -> RouteCollection
+        $this -> routeCollection -> registerRoute($route);
+
+    }
+
+    // -> Registra rota do método http GET
+    public function delete(string $uri, callable $handler): void
+    {
+
+        $route = new Route(HttpMethod::DELETE, $uri, $handler);
 
         // -> Registra a rota em $routes[] do $this -> RouteCollection
         $this -> routeCollection -> registerRoute($route);

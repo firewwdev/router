@@ -1,0 +1,1 @@
+{"version":2,"defects":[],"times":{"Firewwdev\\Router\\Tests\\RouteMatcherTest::testParametersFromFailedRouteCandidateDoNotLeakIntoMatchedRoute":0.005,"Firewwdev\\Router\\Tests\\RouteMatcherTest::testMatchedRouteKeepsAllCapturedParameters":0}}

@@ -68,6 +68,7 @@ class Route
         return $this -> formatUri($this -> uri);
     }
 
+    // -> Retorna o Handler indentificado como um callable - método/closure(função anônima)/funções
     public function getHandler(): callable
     {
         return $this -> handler;

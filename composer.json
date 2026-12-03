@@ -5,6 +5,11 @@
             "Firewwdev\\Router\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Firewwdev\\Router\\Tests\\": "tests/" 
+        }
+    },
     "authors": [
         {
             "name": "Gabriel Gomes",
@@ -12,5 +17,7 @@
         }
     ],
     
-    "require": {}
+    "require-dev": {
+        "phpunit/phpunit": "^13.4"
+    }
 }
