@@ -40,12 +40,34 @@ O projeto é um pequeno router HTTP em PHP. Ele registra rotas com método, URI 
 - Ao encontrar uma rota, o matcher retorna um array com `route` e `parameters`.
 - O dispatch executa o handler sem parâmetros para rotas estáticas.
 - Para rotas dinâmicas, o dispatch usa o spread operator para passar os parâmetros capturados ao handler.
-- Quando não encontra rota, o router envia o status HTTP 404 sem corpo de resposta.
+- Na implementação atual, quando não encontra rota, o router envia o status HTTP 404 sem corpo de resposta.
 - Um método ou caminho sem rota correspondente retorna 404.
 - O exemplo atual define:
   - `GET /get`: retorna `Requisição do tipo GET.`;
   - `POST /post`: retorna `Requisição do tipo POST.`;
   - `GET /nome/{nome}`: retorna uma saudação com o nome informado.
+
+## Responsabilidades e respostas
+
+O router deve ficar responsável por identificar a rota correspondente e executar seu handler.
+A conversão do resultado da aplicação em HTML ou JSON, assim como a definição final dos status HTTP, pertence à camada que usa a biblioteca.
+
+- A biblioteca pode lançar exceções específicas, como rota não encontrada ou método não permitido.
+- A aplicação pode capturar essas exceções e escolher o formato da resposta.
+- O mesmo handler pode fornecer dados para uma resposta HTML ou JSON.
+- Respostas JSON podem definir `Content-Type: application/json`, status HTTP com `http_response_code()` e um corpo criado com `json_encode()`.
+- O `dispatch()` pode ser evoluído para retornar o resultado do handler em vez de executar `echo` diretamente, tornando o router reutilizável em aplicações web e APIs.
+
+Exemplos de responsabilidades:
+
+| Responsabilidade | Responsável |
+|---|---|
+| Registrar e encontrar rotas | Biblioteca |
+| Executar o handler da rota | Biblioteca |
+| Informar que nenhuma rota corresponde | Biblioteca, por retorno ou exceção |
+| Definir status HTTP | Aplicação |
+| Definir resposta HTML ou JSON | Aplicação |
+| Registrar erros internos | Aplicação |
 
 ## Estado atual
 
@@ -72,7 +94,14 @@ O projeto é um pequeno router HTTP em PHP. Ele registra rotas com método, URI 
 ### Em andamento
 
 - Ampliar a cobertura automatizada para os demais comportamentos do router.
+- Separar a saída HTTP da biblioteca para permitir respostas em HTML e JSON sem acoplamento.
+- Avaliar o uso de exceções para rota não encontrada, método não permitido e handlers inválidos.
 
 ## Próximos passos
 
-1. Depois de estabilizar a versão básica, implementar middleware e outras funcionalidades das versões posteriores.
+1. Permitir que `dispatch()` retorne o resultado do handler em vez de enviar diretamente com `echo`.
+2. Criar exceções específicas para erros de rota e validações de configuração.
+3. Excluir o envio direto de `http_response_code()` do núcleo da biblioteca.
+4. Documentar no exemplo de uso como capturar exceções e montar respostas HTTP ou JSON.
+5. Implementar detecção de método não permitido com resposta 405 e cabeçalho `Allow`.
+6. Depois de estabilizar a versão básica, implementar middleware e outras funcionalidades das versões posteriores.
