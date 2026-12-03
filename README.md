@@ -6,7 +6,7 @@ Router HTTP simples em PHP para registrar rotas, comparar método e URI e execut
 
 - Rotas estáticas e dinâmicas, com parâmetros como `/usuarios/{id}`.
 - Métodos HTTP: GET, POST, PUT, PATCH e DELETE.
-- Resposta HTTP 404 quando nenhuma rota corresponde.
+- Define o status HTTP 404 sem corpo quando nenhuma rota corresponde.
 - Callbacks e métodos de controllers como handlers.
 
 ## Requisitos
@@ -66,7 +66,7 @@ $router = new Router(
     new RouteMatcher()
 );
 
-$router->get('/oi', static fn (): string => 'Olá!');
+$router->get('/get', static fn (): string => 'Olá!');
 $router->get(
     '/usuarios/{nome}',
     static fn (string $nome): string => "Olá, {$nome}!"
@@ -89,29 +89,35 @@ Experimente as rotas do exemplo:
 
 | Método | URL | Resultado |
 |---|---|---|
-| GET | `http://127.0.0.1:8000/oi` | Mensagem de resposta GET |
-| GET | `http://127.0.0.1:8000/nome/Gabriel` | Saudação com o nome informado |
-| POST | `http://127.0.0.1:8000/oi` | Mensagem de resposta POST |
+| GET | `http://127.0.0.1:8000/get` | `Requisição do tipo GET.` |
+| GET | `http://127.0.0.1:8000/nome/Gabriel` | `<h1>Olá, Gabriel.` |
+| POST | `http://127.0.0.1:8000/post` | `Requisição do tipo POST.` |
 
 Para testar o POST no terminal:
 
 ```bash
-curl.exe -X POST http://127.0.0.1:8000/oi
+curl.exe -X POST http://127.0.0.1:8000/post
 ```
 
-## Demonstrações
+## Exemplos de resposta
 
-### Rota GET `/oi`
+### GET `/get`
 
-> Espaço reservado para a captura de tela da resposta GET.
+```text
+Requisição do tipo GET.
+```
 
-### Rota dinâmica `/nome/{nome}`
+### GET `/nome/Gabriel`
 
-> Espaço reservado para a captura de tela da rota dinâmica.
+```html
+<h1>Olá, Gabriel.
+```
 
-### Rota POST `/oi`
+### POST `/post`
 
-> Espaço reservado para a captura de tela da resposta POST.
+```text
+Requisição do tipo POST.
+```
 
 ## Testes
 

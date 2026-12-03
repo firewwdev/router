@@ -73,7 +73,7 @@ final class RouterTest extends TestCase
         $output = $this->dispatchAndCapture($router);
 
         self::assertSame(404, http_response_code());
-        self::assertSame('Nenhuma rota encontrada.', $output);
+        self::assertSame('', $output);
     }
 
     #[DataProvider('supportedMethods')]
