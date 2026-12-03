@@ -39,13 +39,13 @@ Enquanto o pacote não estiver publicado no Packagist, adicione o repositório G
 
 ```bash
 composer config repositories.router vcs https://github.com/firewwdev/router
-composer require gabriel.santos/router:dev-main
+composer require fireww.dev/router:dev-main
 ```
 
 Quando o pacote estiver publicado no Packagist, a instalação poderá ser feita diretamente pelo nome e pela versão publicada:
 
 ```bash
-composer require gabriel.santos/router
+composer require fireww.dev/router
 ```
 
 ## Uso básico

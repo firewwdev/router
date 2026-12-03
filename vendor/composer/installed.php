@@ -1,19 +1,19 @@
 <?php return array(
     'root' => array(
-        'name' => 'gabriel.santos/router',
+        'name' => 'fireww.dev/router',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'd7320916bfcc04767025c56fe5c70777670627a7',
+        'reference' => '3c943cc003f8ef8ac9ad7ad3fdc3936c7dae7ec3',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
         'dev' => true,
     ),
     'versions' => array(
-        'gabriel.santos/router' => array(
+        'fireww.dev/router' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'd7320916bfcc04767025c56fe5c70777670627a7',
+            'reference' => '3c943cc003f8ef8ac9ad7ad3fdc3936c7dae7ec3',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
