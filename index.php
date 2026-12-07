@@ -15,15 +15,17 @@ class User
         return Response::json(['message' => 'ta maluco']);
     }
 
-    public function post()
+    public function post(): Response
     {
-        return 'Requisição do tipo POST.';
+        return Response::html('Requisição do tipo POST.');
     }
 
 
-    public function nome(string $nome)
+    public function nome(string $nome): Response
     {
-        return "<h1>Olá, $nome.";
+        return Response::html(
+            '<h1>Olá, ' . htmlspecialchars($nome, ENT_QUOTES, 'UTF-8') . '.</h1>'
+        );
     }
 
 }
