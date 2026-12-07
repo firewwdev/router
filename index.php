@@ -5,13 +5,14 @@ require_once __DIR__ . '/vendor/autoload.php';
 use Firewwdev\Router\Router;
 use Firewwdev\Router\RouteCollection;
 use Firewwdev\Router\RouteMatcher;
+use Firewwdev\Router\Response;
 
 class User
 {
 
     public function get()
     {
-        return 'Requisição do tipo GET.';
+        return Response::json(['message' => 'ta maluco']);
     }
 
     public function post()
@@ -41,4 +42,4 @@ $router -> get('/get', [$user, 'get']);
 $router -> post('/post', [$user, 'post']);
 $router -> get('/nome/{nome}', [$user, 'nome']);
 
-echo $router -> dispatch();
+$router -> dispatch();

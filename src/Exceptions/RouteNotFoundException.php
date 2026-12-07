@@ -3,8 +3,6 @@
 namespace Firewwdev\Router\Exceptions;
 
 use Exception;
-use Throwable;
-use Override;
 
 class RouteNotFoundException extends Exception
 {

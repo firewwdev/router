@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Firewwdev\Router;
 
 // Dependências
+use Firewwdev\Router\Response;
 use Firewwdev\Router\Route;
 use Firewwdev\Router\RouteCollection;
 use Firewwdev\Router\RouteMatcher;
@@ -12,6 +13,7 @@ use Firewwdev\Router\HttpMethod;
 
 // Exceptions
 use Firewwdev\Router\Exceptions\RouteNotFoundException;
+use firewwdev\Router\Exceptions\InvalidResponseTypeException;
 
 class Router
 {
@@ -78,7 +80,7 @@ class Router
     }
 
     // -> Função que executa a ação definida na rota em $routeCollection
-    public function dispatch(): mixed
+    public function dispatch(): void
     {
         $routes = $this -> routeCollection -> getRoutes(); // -> Recebe as rotas registradas
 
@@ -94,17 +96,16 @@ class Router
         $route = $route_founded['route'];
         $parameters = $route_founded['parameters'];
 
-        // -> Verifica se a rota contém parâmetros
-        if($route -> getHasParameters()){
+        // -> Passa os parâmetros usando Spread Operador - desenpacota o array dentro da função
+        $response = $route -> getHandler()(...$parameters);
 
-            // -> Passa os parâmetros usando Spread Operador - desenpacota o array dentro da função
-            $response = $route -> getHandler()(...$parameters);
-
-        }else{
-            $response = $route -> getHandler()();
+        // -> Valida se a resposta é um objeto Response
+        if(!$response instanceof Response){
+            throw new InvalidResponseTypeException;
         }
 
-        return $response;
+        // -> Envia a resposta para o cliente
+        $response -> send();
 
     }
 
