@@ -3,9 +3,8 @@
 require_once __DIR__ . '/vendor/autoload.php';
 
 use Firewwdev\Router\Router;
-use Firewwdev\Router\RouteCollection;
-use Firewwdev\Router\RouteMatcher;
-use Firewwdev\Router\Response;
+use Firewwdev\Router\Pager;
+use Firewwdev\Router\Http\Response;
 
 class User
 {
@@ -30,18 +29,14 @@ class User
 
 }
 
-$routeCollection = new RouteCollection();
-$routeMatcher = new RouteMatcher();
-
-$router = new Router(
-    $routeCollection,
-    $routeMatcher
-);
+$pager = new Pager();
+$router = new Router();
 
 $user = new User();
+
+$pager -> page('/home', '<h1>Hello World</h1>');
 
 $router -> get('/get', [$user, 'get']);
 $router -> post('/post', [$user, 'post']);
 $router -> get('/nome/{nome}', [$user, 'nome']);
-
 $router -> dispatch();

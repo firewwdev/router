@@ -2,9 +2,9 @@
 
 namespace Firewwdev\Router\Tests;
 
-use Firewwdev\Router\RouteCollection;
-use Firewwdev\Router\RouteMatcher;
 use Firewwdev\Router\Router;
+use Firewwdev\Router\Router\RouteCollection;
+use Firewwdev\Router\Router\RouteMatcher;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

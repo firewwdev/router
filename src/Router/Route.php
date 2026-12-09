@@ -1,8 +1,9 @@
 <?php
 
-namespace Firewwdev\Router;
+namespace Firewwdev\Router\Router;
 
-use Firewwdev\Router\HttpMethod;
+use Firewwdev\Router\Enums\HttpMethod;
+use Firewwdev\Router\Helper\UriHelper;
 
 class Route
 {
@@ -22,15 +23,7 @@ class Route
         $this -> method = $method;
         $this -> uri = $uri;
         $this -> handler = $handler;
-        $this -> hasParameters = $this -> checkParameters($this -> formatUri($uri));
-    }
-
-    // -> Formata a URI inserida como parâmetro
-    private function formatUri(string $uri): array
-    {
-        // trim() -> Remove o '/' do início e fim da string
-        // explode() -> Transforma a string em array de acordo com um símbolo separador '/'
-        return explode('/', trim($uri, '/')); 
+        $this -> hasParameters = $this -> checkParameters(UriHelper::formatUri($uri));
     }
 
     // -> Valida se o array da URI contém algum valor que seja parâmetro, ex: {id}, {valor}...
@@ -65,7 +58,7 @@ class Route
     // -> Retorna a Uri formatada como lista do objeto Route
     public function getFormatedUri(): array
     {
-        return $this -> formatUri($this -> uri);
+        return UriHelper::formatUri($this -> uri);
     }
 
     // -> Retorna o Handler indentificado como um callable - método/closure(função anônima)/funções

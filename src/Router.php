@@ -5,24 +5,28 @@ declare(strict_types=1);
 namespace Firewwdev\Router;
 
 // Dependências
-use Firewwdev\Router\Response;
-use Firewwdev\Router\Route;
-use Firewwdev\Router\RouteCollection;
-use Firewwdev\Router\RouteMatcher;
-use Firewwdev\Router\HttpMethod;
+use Firewwdev\Router\Enums\HttpMethod;
+use Firewwdev\Router\Http\Response;
+use Firewwdev\Router\Router\Route;
+use Firewwdev\Router\Router\RouteCollection;
+use Firewwdev\Router\Router\RouteMatcher;
 
 // Exceptions
 use Firewwdev\Router\Exceptions\RouteNotFoundException;
-use firewwdev\Router\Exceptions\InvalidResponseTypeException;
+use Firewwdev\Router\Exceptions\InvalidResponseTypeException;
 
 class Router
 {
 
+    private RouteCollection $routeCollection;
+    private RouteMatcher $routeMatcher;
+
     public function __construct(
-        private RouteCollection $routeCollection,
-        private RouteMatcher $routeMatcher
     )
-    {}
+    {
+        $this -> routeCollection = new routeCollection();
+        $this -> routeMatcher = new routeMatcher();
+    }
 
     // -> Registra rota do método http GET
     public function get(string $uri, callable $handler): void
@@ -79,34 +83,26 @@ class Router
 
     }
 
-    // -> Função que executa a ação definida na rota em $routeCollection
     public function dispatch(): void
     {
-        $routes = $this -> routeCollection -> getRoutes(); // -> Recebe as rotas registradas
+        $routes = $this -> routeCollection -> getRoutes();
 
-        // -> Retorna uma rota, se não for encontrada retorna null
         $route_founded = $this -> routeMatcher -> matcher($routes) ?? null;
 
-        // -> Verifica se alguma rota foi encontrada
         if($route_founded === null){
             throw new RouteNotFoundException;
         }
 
-        // -> Recebe um array com os parâmetros existentes
         $route = $route_founded['route'];
         $parameters = $route_founded['parameters'];
 
-        // -> Passa os parâmetros usando Spread Operador - desenpacota o array dentro da função
         $response = $route -> getHandler()(...$parameters);
 
-        // -> Valida se a resposta é um objeto Response
         if(!$response instanceof Response){
             throw new InvalidResponseTypeException;
         }
 
-        // -> Envia a resposta para o cliente
         $response -> send();
-
     }
 
     // -> Função temporaria para retornar as rotas registradas e nao deixar o $this -> RouteCollection publico

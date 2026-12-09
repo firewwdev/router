@@ -1,8 +1,6 @@
 <?php
 
-namespace Firewwdev\Router;
-
-use Firewwdev\Router\Route;
+namespace Firewwdev\Router\Router;
 
 class RouteMatcher
 {

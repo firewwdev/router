@@ -1,6 +1,6 @@
 <?php
 
-namespace Firewwdev\Router;
+namespace Firewwdev\Router\Http;
 
 class Response
 {

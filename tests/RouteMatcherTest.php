@@ -2,9 +2,9 @@
 
 namespace Firewwdev\Router\Tests;
 
-use Firewwdev\Router\HttpMethod;
-use Firewwdev\Router\Route;
-use Firewwdev\Router\RouteMatcher;
+use Firewwdev\Router\Enums\HttpMethod;
+use Firewwdev\Router\Router\Route;
+use Firewwdev\Router\Router\RouteMatcher;
 use PHPUnit\Framework\TestCase;
 
 final class RouteMatcherTest
