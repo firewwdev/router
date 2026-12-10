@@ -6,109 +6,88 @@ namespace Firewwdev\Router;
 
 // Dependências
 use Firewwdev\Router\Enums\HttpMethod;
-use Firewwdev\Router\Http\Response;
 use Firewwdev\Router\Router\Route;
 use Firewwdev\Router\Router\RouteCollection;
-use Firewwdev\Router\Router\RouteMatcher;
-
-// Exceptions
-use Firewwdev\Router\Exceptions\RouteNotFoundException;
-use Firewwdev\Router\Exceptions\InvalidResponseTypeException;
+use Firewwdev\Router\Dispatcher; 
 
 class Router
 {
 
-    private RouteCollection $routeCollection;
-    private RouteMatcher $routeMatcher;
+    private static ?RouteCollection $routeCollection = null;
+    private static ?Dispatcher $dispatcher = null;
 
     public function __construct(
     )
     {
-        $this -> routeCollection = new routeCollection();
-        $this -> routeMatcher = new routeMatcher();
+        self::$routeCollection ??= new RouteCollection();
+        self::$dispatcher ??= new Dispatcher(self::$routeCollection);
     }
 
     // -> Registra rota do método http GET
-    public function get(string $uri, callable $handler): void
+    public static function get(string $uri, callable $handler): void
     {
 
         $route = new Route(HttpMethod::GET, $uri, $handler);
 
         // -> Registra a rota em $routes[] do $this -> RouteCollection
-        $this -> routeCollection -> registerRoute($route);
+        self::getRouteCollection() -> registerRoute($route);
 
     }
 
-    // -> Registra rota do método http GET
-    public function post(string $uri, callable $handler): void
+    //-> Registra rota do método http POST
+    public static function post(string $uri, callable $handler): void
     {
 
         $route = new Route(HttpMethod::POST, $uri, $handler);
 
         // -> Registra a rota em $routes[] do $this -> RouteCollection
-        $this -> routeCollection -> registerRoute($route);
+        self::getRouteCollection() -> registerRoute($route);
 
     }
 
-    // -> Registra rota do método http GET
-    public function put(string $uri, callable $handler): void
+    // -> Registra rota do método http PUT
+    public static function put(string $uri, callable $handler): void
     {
 
         $route = new Route(HttpMethod::PUT, $uri, $handler);
 
         // -> Registra a rota em $routes[] do $this -> RouteCollection
-        $this -> routeCollection -> registerRoute($route);
+        self::getRouteCollection() -> registerRoute($route);
 
     }
 
-    // -> Registra rota do método http GET
-    public function patch(string $uri, callable $handler): void
+    // -> Registra rota do método http PATCH
+    public static function patch(string $uri, callable $handler): void
     {
 
         $route = new Route(HttpMethod::PATCH, $uri, $handler);
 
         // -> Registra a rota em $routes[] do $this -> RouteCollection
-        $this -> routeCollection -> registerRoute($route);
+        self::getRouteCollection() -> registerRoute($route);
 
     }
 
-    // -> Registra rota do método http GET
-    public function delete(string $uri, callable $handler): void
+    // -> Registra rota do método http DELETE
+    public static function delete(string $uri, callable $handler): void
     {
 
         $route = new Route(HttpMethod::DELETE, $uri, $handler);
 
         // -> Registra a rota em $routes[] do $this -> RouteCollection
-        $this -> routeCollection -> registerRoute($route);
+        self::getRouteCollection() -> registerRoute($route);
 
     }
 
-    public function dispatch(): void
+    // Valida e executa a rota se ela existir
+    public static function dispatch(): void
     {
-        $routes = $this -> routeCollection -> getRoutes();
-
-        $route_founded = $this -> routeMatcher -> matcher($routes) ?? null;
-
-        if($route_founded === null){
-            throw new RouteNotFoundException;
-        }
-
-        $route = $route_founded['route'];
-        $parameters = $route_founded['parameters'];
-
-        $response = $route -> getHandler()(...$parameters);
-
-        if(!$response instanceof Response){
-            throw new InvalidResponseTypeException;
-        }
-
-        $response -> send();
+        self::$dispatcher -> dispatch();
     }
 
-    // -> Função temporaria para retornar as rotas registradas e nao deixar o $this -> RouteCollection publico
-    public function getRoutes(): array
+    // -> Retorna a instância do RouteCollection
+    public static function getRouteCollection()
     {
-        return $this -> routeCollection -> getRoutes();
+        return self::$routeCollection;
     }
 
 }

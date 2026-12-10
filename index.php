@@ -29,14 +29,15 @@ class User
 
 }
 
-$pager = new Pager();
-$router = new Router();
-
 $user = new User();
 
-$pager -> page('/home', '<h1>Hello World</h1>');
+new Pager();
+new Router();
 
-$router -> get('/get', [$user, 'get']);
-$router -> post('/post', [$user, 'post']);
-$router -> get('/nome/{nome}', [$user, 'nome']);
-$router -> dispatch();
+Pager::page('/home', '<h1>Hello World</h1>');
+
+Router::get('/get', [$user, 'get']);
+Router::post('/post', [$user, 'post']);
+Router::get('/nome/{nome}', [$user, 'nome']);
+
+Router::dispatch();
