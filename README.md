@@ -1,131 +1,166 @@
-# Router PHP
+# 🔀 Firewwdev Router
 
-Router HTTP simples em PHP para registrar rotas, comparar método e URI e executar callbacks. Os handlers respondem usando `Response`, que permite enviar conteúdo HTML ou JSON com status HTTP e cabeçalhos.
+Um roteador HTTP pequeno para PHP. Registra rotas e páginas, compara o método e o caminho da requisição e envia a resposta correspondente.
 
-## Recursos
+## ✨ Funcionalidades
 
-- Rotas estáticas e dinâmicas, com parâmetros como `/usuarios/{id}`.
-- Métodos HTTP: GET, POST, PUT, PATCH e DELETE.
-- Respostas HTML e JSON por meio de `Response::html()` e `Response::json()`.
-- Configuração do status HTTP nas respostas (200 por padrão).
-- Validação de que cada handler retorna um objeto `Response`.
+- Rotas `GET`, `POST`, `PUT`, `PATCH` e `DELETE`.
+- Parâmetros em segmentos de rota, como `/usuarios/{id}`.
+- Páginas estáticas servidas por arquivos `.html` ou `.php` (somente `GET`).
+- Respostas HTML e JSON com status HTTP.
+- Exceções específicas para rota ausente, resposta inválida e problemas ao carregar páginas.
+- Autoload PSR-4 via Composer.
 
-Quando nenhuma rota corresponde à requisição, `dispatch()` lança `RouteNotFoundException`. A aplicação deve capturar essa exceção e enviar a resposta apropriada; o router não envia automaticamente o status 404 nesse caso.
+## 📋 Requisitos
 
-## Requisitos
-
-- PHP 8.1 ou superior, abaixo da versão 9.
+- PHP `>= 8.1` e `< 9.0`.
 - Composer.
+- PHP `>= 8.4.1` para executar os testes com PHPUnit 13.
 
-> Para executar os testes de desenvolvimento com PHPUnit 13, use PHP 8.4.1 ou superior.
+## 📦 Instalação
 
-## Instalação
-
-### Clonando o repositório
-
-```bash
-git clone https://github.com/firewwdev/router.git
-cd router
-composer install --no-dev
-```
-
-`--no-dev` instala apenas as dependências necessárias para usar o router. Para contribuir e executar os testes, use PHP 8.4.1 ou superior e rode:
-
-```bash
-composer install
-vendor/bin/phpunit
-```
-
-### Instalando pelo Composer
+### Como dependência Composer
 
 ```bash
 composer require fireww.dev/router
 ```
 
-## Uso básico
+### A partir do repositório
 
-Cada handler deve retornar um objeto `Response`. `dispatch()` envia o status, os cabeçalhos e o corpo dessa resposta.
+```bash
+git clone https://github.com/firewwdev/router.git
+cd router
+composer install
+```
+
+## 🚀 Uso
+
+Registre as rotas e páginas antes de chamar `Dispatcher::dispatch()`. As coleções são inicializadas automaticamente; não é necessário instanciar `Router` ou `Pager`.
 
 ```php
 <?php
 
 require __DIR__ . '/vendor/autoload.php';
 
-use Firewwdev\Router\Response;
-use Firewwdev\Router\RouteCollection;
-use Firewwdev\Router\RouteMatcher;
+use Firewwdev\Router\Dispatcher;
+use Firewwdev\Router\Http\Response;
+use Firewwdev\Router\Pager;
 use Firewwdev\Router\Router;
 
-$router = new Router(
-    new RouteCollection(),
-    new RouteMatcher()
+final class UserController
+{
+    public function show(string $id): Response
+    {
+        return Response::json([
+            'id' => $id,
+            'name' => 'Gabriel',
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Response::json(['created' => true], 201);
+    }
+}
+
+$users = new UserController();
+
+Router::get('/usuarios/{id}', [$users, 'show']);
+Router::post('/usuarios', [$users, 'create']);
+Router::get('/status', static fn (): Response =>
+    Response::json(['status' => 'ok'])
 );
 
-$router->get(
-    '/usuarios/{nome}',
-    static fn (string $nome): Response => Response::html(
-        '<h1>Olá, ' . htmlspecialchars($nome, ENT_QUOTES, 'UTF-8') . '!</h1>'
-    )
-);
+Pager::page('/ajuda', __DIR__ . '/views/ajuda.html');
 
-$router->get(
-    '/api/status',
-    static fn (): Response => Response::json(['status' => 'ok'])
-);
-
-$router->get(
-    '/api/nao-encontrado',
-    static fn (): Response => Response::json(['error' => 'Não encontrado'], 404)
-);
-
-$router->dispatch();
+Dispatcher::dispatch();
 ```
 
-`Response::html($html, $statusCode = 200)` define o cabeçalho `Content-Type: text/html; charset=UTF-8`. `Response::json($data, $statusCode = 200)` define `Content-Type: application/json`. Ambos aceitam um status HTTP opcional.
+O parâmetro da rota deve ter o mesmo nome do argumento do handler. Por exemplo, `{id}` é entregue ao argumento `$id`. A query string não faz parte da comparação do caminho: `/status?detalhado=1` corresponde a `/status`.
 
-Se um handler retornar algo diferente de `Response`, o router lança `InvalidResponseTypeException`.
+### 📨 Respostas
 
-## Executando o exemplo
+Todo handler de rota deve retornar um objeto `Response`. O dispatcher envia o status, os cabeçalhos e o corpo dessa resposta.
 
-Instale as dependências e inicie o servidor PHP embutido na raiz do projeto:
+```php
+Response::html('<h1>Olá!</h1>');                 // HTML, status 200
+Response::html('<h1>Criado</h1>', 201);          // HTML, status 201
+Response::json(['status' => 'ok']);               // JSON, status 200
+Response::json(['error' => 'Inválido'], 422);     // JSON, status 422
+```
+
+`Response::html()` define `Content-Type: text/html; charset=UTF-8`; `Response::json()` define `Content-Type: application/json`.
+
+### 📄 Páginas
+
+`Pager::page()` associa um caminho de URL a um arquivo `.html` ou `.php`. Ao atender a URL, o Pager inclui o arquivo, captura o HTML gerado e o envia como resposta.
+
+```php
+Pager::page('/sobre', __DIR__ . '/views/sobre.html');
+```
+
+Páginas PHP são executadas pelo servidor. Registre apenas arquivos confiáveis. Páginas são atendidas por `GET` e não aceitam parâmetros dinâmicos.
+
+## ⚠️ Tratamento de erros
+
+O dispatcher não converte exceções automaticamente em respostas HTTP. A aplicação decide como apresentá-las. Uma rota ausente lança `RouteNotFoundException`; outros erros comuns incluem handler que não retorna `Response`, rota e página que correspondem à mesma requisição, arquivo inexistente ou extensão não suportada.
+
+```php
+use Firewwdev\Router\Exceptions\FileNotFoundException;
+use Firewwdev\Router\Exceptions\IdenticalUriException;
+use Firewwdev\Router\Exceptions\InvalidFileExtensionException;
+use Firewwdev\Router\Exceptions\InvalidResponseTypeException;
+use Firewwdev\Router\Exceptions\RouteNotFoundException;
+
+try {
+    Dispatcher::dispatch();
+} catch (RouteNotFoundException $exception) {
+    Response::json(['error' => 'Rota não encontrada'], 404)->send();
+} catch (
+    InvalidResponseTypeException |
+    IdenticalUriException |
+    FileNotFoundException |
+    InvalidFileExtensionException $exception
+) {
+    error_log($exception->getMessage());
+    Response::json(['error' => 'Erro interno do servidor'], 500)->send();
+}
+```
+
+Se uma rota e uma página corresponderem à mesma requisição, o dispatcher lança `IdenticalUriException`. Evite registrar padrões que possam se sobrepor.
+
+## ▶️ Executar o exemplo
+
+Na raiz do projeto:
 
 ```bash
 php -S 127.0.0.1:8000 index.php
 ```
 
-Rotas disponíveis no exemplo:
+O exemplo define:
 
-| Método | URL | Resposta |
+| Método | Caminho | Resposta |
 |---|---|---|
-| GET | `http://127.0.0.1:8000/get` | JSON `{"message":"ta maluco"}`, status 200 |
-| GET | `http://127.0.0.1:8000/nome/Gabriel` | HTML com a saudação |
-| POST | `http://127.0.0.1:8000/post` | HTML com a mensagem do POST |
+| `GET` | `/get` | JSON de exemplo |
+| `GET` | `/nome/Gabriel` | HTML com o nome escapado |
+| `POST` | `/post` | HTML de confirmação |
+| `GET` | `/home` | Página registrada pelo Pager |
 
-Para testar o POST no terminal:
+Teste o endpoint POST:
 
 ```bash
 curl.exe -X POST http://127.0.0.1:8000/post
 ```
 
-## Tratando uma rota não encontrada
+> O Pager aceita `.html` e `.php`, mas não `.htm`. O arquivo registrado para `/home` no `index.php` deve usar uma extensão aceita.
 
-O router lança `RouteNotFoundException` quando não há correspondência. A aplicação pode capturá-la para escolher o formato e o status da resposta:
+## 🧪 Testes
 
-```php
-use Firewwdev\Router\Exceptions\RouteNotFoundException;
-use Firewwdev\Router\Response;
-
-try {
-    $router->dispatch();
-} catch (RouteNotFoundException) {
-    Response::json(['error' => 'Rota não encontrada'], 404)->send();
-}
-```
-
-## Testes
-
-Com PHP 8.4.1 ou superior e as dependências de desenvolvimento instaladas, execute:
+Instale as dependências de desenvolvimento e execute:
 
 ```bash
+composer install
 vendor/bin/phpunit
 ```
+
+> A suíte de testes ainda contém casos baseados numa API anterior; atualize-os para o dispatcher e o contrato de `Response` atuais antes de considerar o resultado da suíte como validação do comportamento presente.

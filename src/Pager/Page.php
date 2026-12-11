@@ -4,6 +4,9 @@ namespace Firewwdev\Router\Pager;
 
 use Firewwdev\Router\Helper\UriHelper;
 
+use Firewwdev\Router\Exceptions\FileNotFoundException;
+use Firewwdev\Router\Exceptions\InvalidFileExtensionException;
+
 class Page
 {
 
@@ -21,7 +24,20 @@ class Page
     {
         ob_start();
 
-        include $this -> page_path;
+        $path = $this -> page_path;
+
+        if(!is_file($path)){
+            throw new FileNotFoundException();
+        } 
+
+        if(
+            pathinfo($path, PATHINFO_EXTENSION) !== 'php' &&v // -> Verifica se é php
+            pathinfo($path, PATHINFO_EXTENSION) !== 'html' // -> Verifica se é html
+        ){
+            throw new InvalidFileExtensionException();
+        }
+
+        include $path;
 
         return ob_get_clean();
     }
