@@ -4,45 +4,84 @@ namespace Firewwdev\Router;
 
 // Dependências
 use Firewwdev\Router\Router;
+use Firewwdev\Router\Pager;
 use Firewwdev\Router\Router\RouteCollection;
 use Firewwdev\Router\Router\RouteMatcher;
+use Firewwdev\Router\Pager\PageCollection;
+use Firewwdev\Router\Pager\PageMatcher;
 use Firewwdev\Router\Http\Response;
 
 // Exceptions
 use Firewwdev\Router\Exceptions\RouteNotFoundException;
 use Firewwdev\Router\Exceptions\InvalidResponseTypeException;
+use Firewwdev\Router\Exceptions\IdenticalUriException;
 
 class Dispatcher
 {
 
     private RouteMatcher $routeMatcher;
+    private PageMatcher $pageMatcher;
 
-    public function __construct(
-        private RouteCollection $routeCollection
-    )
+    public function __construct()
     {
-        $this->routeMatcher = new RouteMatcher();
+        $this -> routeMatcher = new RouteMatcher();
+        $this -> pageMatcher = new PageMatcher();
     }
 
-    public function dispatch(): void
+    private function matcher(): mixed
     {
 
-        $routes = $this->routeCollection->getRoutes();
+        $routes = Router::getRouteCollection() -> getRoutes();
+        $pages = Pager::getPageCollection() -> getPages();
 
-        $route_founded = $this->routeMatcher->matcher($routes) ?? null;
+        $route_founded = $this -> routeMatcher -> matcher($routes) ?? null;
+        $page_founded = $this -> pageMatcher -> matcher($pages) ?? null;
 
-        if($route_founded === null){
+        // -> Retorna exception caso nenhuma rota for encontrada
+        if($route_founded === null && $page_founded === null){
             throw new RouteNotFoundException;
         }
 
-        $route = $route_founded['route'];
-        $parameters = $route_founded['parameters'];
+        // -> Atribui valor da rota e da página
+        $route = $route_founded['route'] ?? null;
+        $page = $page_founded['page'] ?? null;
 
-        $response = $route -> getHandler()(...$parameters);
+        // -> Valida se tem uma page e uma route com a mesma URI
+        if($route !== null && $page !== null){
+            throw new IdenticalUriException;
+        }
 
+        $response = null;
+
+        if($route !== null){
+            // -> Recebe o parâmeto da rota caso ela seja válida
+            $parameters = $route_founded['parameters'] ?? null;
+
+            // -> Route Handler
+            $response = $route -> getHandler()(...$parameters);
+
+        }
+
+        if($page !== null){
+
+            // -> Page HTML
+            $response = Response::html($page -> getHtml());
+
+        }
+
+        // -> Valida se $response é um objeto Response
         if(!$response instanceof Response){
             throw new InvalidResponseTypeException;
         }
+
+        return $response;
+
+    }
+
+    // -> Roda a aplicação
+    public static function dispatch(): void
+    {
+        $response = (new self()) -> matcher();
 
         $response -> send();
 

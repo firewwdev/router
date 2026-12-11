@@ -14,13 +14,11 @@ class Router
 {
 
     private static ?RouteCollection $routeCollection = null;
-    private static ?Dispatcher $dispatcher = null;
 
     public function __construct(
     )
     {
         self::$routeCollection ??= new RouteCollection();
-        self::$dispatcher ??= new Dispatcher(self::$routeCollection);
     }
 
     // -> Registra rota do método http GET
@@ -76,12 +74,6 @@ class Router
         // -> Registra a rota em $routes[] do $this -> RouteCollection
         self::getRouteCollection() -> registerRoute($route);
 
-    }
-
-    // Valida e executa a rota se ela existir
-    public static function dispatch(): void
-    {
-        self::$dispatcher -> dispatch();
     }
 
     // -> Retorna a instância do RouteCollection

@@ -2,26 +2,40 @@
 
 namespace Firewwdev\Router\Pager;
 
+use Firewwdev\Router\Helper\UriHelper;
+
 class Page
 {
 
     private string $uri;
-    private string $page_content;
+    private string $page_path;
 
-    public function __construct(string $uri, string $page_content)
+    public function __construct(string $uri, string $page_path)
     {
         $this -> uri = $uri;
-        $this -> page_content = $page_content;
+        $this -> page_path = $page_path;
     }
 
-    public function getUri()
+    // -> Renderiza a página html
+    public function getHtml(): string
+    {
+        ob_start();
+
+        include $this -> page_path;
+
+        return ob_get_clean();
+    }
+
+    // -> Retorna a URI da página
+    public function getUri(): string
     {
         return $this -> uri;
     }
 
-    public function getPageContent()
+    // -> Retorna a Uri formatada como lista do objeto Route
+    public function getFormatedUri(): array
     {
-        return $this -> page_content;
+        return UriHelper::formatUri($this -> uri);
     }
 
 }

@@ -2,6 +2,8 @@
 
 namespace Firewwdev\Router\Router;
 
+use Firewwdev\Router\Helper\UriHelper;
+
 class RouteMatcher
 {
 
@@ -14,7 +16,7 @@ class RouteMatcher
 
         foreach($routes as $routes_key => $routes_value){
             
-            $route = $routes_value -> getFormatedUri();
+            $route = $routes_value -> getFormatedUri($routes_value);
 
             $parameters = []; // -> Armazena os parâmetros da uri atual caso contenha
 

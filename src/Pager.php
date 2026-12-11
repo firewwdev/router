@@ -26,10 +26,8 @@ class Pager
 
     }
 
-    
-
     // -> Retorna a instância do PageCollection
-    private static function getPageCollection()
+    public static function getPageCollection()
     {
         return self::$pageCollection;
     }

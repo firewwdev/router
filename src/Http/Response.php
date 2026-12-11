@@ -35,6 +35,7 @@ class Response
     public static function html(string $html, int $status_code = 200): self
     {
 
+
         return new self(
             $status_code, 
             ['Content-Type' => 'text/html; charset=UTF-8'],

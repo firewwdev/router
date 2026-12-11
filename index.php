@@ -4,6 +4,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 use Firewwdev\Router\Router;
 use Firewwdev\Router\Pager;
+use Firewwdev\Router\Dispatcher;
 use Firewwdev\Router\Http\Response;
 
 class User
@@ -33,11 +34,10 @@ $user = new User();
 
 new Pager();
 new Router();
+new Dispatcher();
 
-Pager::page('/home', '<h1>Hello World</h1>');
-
+Pager::page('/home', __DIR__ . '/src/views/sitelegal.html');
 Router::get('/get', [$user, 'get']);
 Router::post('/post', [$user, 'post']);
 Router::get('/nome/{nome}', [$user, 'nome']);
-
-Router::dispatch();
+Dispatcher::dispatch();
