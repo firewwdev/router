@@ -2,9 +2,11 @@
 
 namespace Firewwdev\Router\Tests;
 
+use Firewwdev\Router\Dispatcher;
+use Firewwdev\Router\Exceptions\InvalidResponseTypeException;
+use Firewwdev\Router\Exceptions\RouteNotFoundException;
+use Firewwdev\Router\Http\Response;
 use Firewwdev\Router\Router;
-use Firewwdev\Router\Router\RouteCollection;
-use Firewwdev\Router\Router\RouteMatcher;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -38,42 +40,53 @@ final class RouterTest extends TestCase
 
     public function testDispatchExecutesMatchedHandler(): void
     {
-        $_SERVER['REQUEST_URI'] = '/greeting';
+        $_SERVER['REQUEST_URI'] = '/test-dispatch-executes';
         $handlerCalls = 0;
-        $router = $this->createRouter();
-        $router->get('/greeting', static function () use (&$handlerCalls): string {
-            $handlerCalls++;
 
-            return 'Hello';
-        });
+        Router::get(
+            '/test-dispatch-executes',
+            static function () use (&$handlerCalls): Response {
+                $handlerCalls++;
 
-        $output = $this->dispatchAndCapture($router);
+                return Response::html('Hello');
+            }
+        );
 
-        self::assertSame('Hello', $output);
+        self::assertSame('Hello', $this->dispatchAndCapture());
         self::assertSame(1, $handlerCalls);
     }
 
     public function testDispatchPassesCapturedParametersToHandler(): void
     {
-        $_SERVER['REQUEST_URI'] = '/users/Gabriel';
-        $router = $this->createRouter();
-        $router->get(
-            '/users/{name}',
-            static fn (string $name): string => "Hello, {$name}"
+        $_SERVER['REQUEST_URI'] = '/test-users/Gabriel';
+
+        Router::get(
+            '/test-users/{name}',
+            static fn (string $name): Response => Response::html("Hello, {$name}")
         );
 
-        self::assertSame('Hello, Gabriel', $this->dispatchAndCapture($router));
+        self::assertSame('Hello, Gabriel', $this->dispatchAndCapture());
     }
 
-    public function testDispatchReturnsNotFoundWhenNoRouteMatches(): void
+    public function testDispatchThrowsWhenNoRouteMatches(): void
     {
-        $_SERVER['REQUEST_URI'] = '/missing';
-        $router = $this->createRouter();
+        $_SERVER['REQUEST_URI'] = '/test-route-not-found';
 
-        $output = $this->dispatchAndCapture($router);
+        $this->expectException(RouteNotFoundException::class);
+        Dispatcher::dispatch();
+    }
 
-        self::assertSame(404, http_response_code());
-        self::assertSame('', $output);
+    public function testDispatchRejectsHandlersThatDoNotReturnResponse(): void
+    {
+        $_SERVER['REQUEST_URI'] = '/test-invalid-response';
+
+        Router::get(
+            '/test-invalid-response',
+            static fn (): string => 'Not a response'
+        );
+
+        $this->expectException(InvalidResponseTypeException::class);
+        Dispatcher::dispatch();
     }
 
     #[DataProvider('supportedMethods')]
@@ -81,12 +94,16 @@ final class RouterTest extends TestCase
         string $requestMethod,
         string $registrationMethod
     ): void {
+        $path = '/test-method-' . strtolower($requestMethod);
         $_SERVER['REQUEST_METHOD'] = $requestMethod;
-        $_SERVER['REQUEST_URI'] = '/resource';
-        $router = $this->createRouter();
-        $router->{$registrationMethod}('/resource', static fn (): string => $requestMethod);
+        $_SERVER['REQUEST_URI'] = $path;
 
-        self::assertSame($requestMethod, $this->dispatchAndCapture($router));
+        Router::{$registrationMethod}(
+            $path,
+            static fn (): Response => Response::html($requestMethod)
+        );
+
+        self::assertSame($requestMethod, $this->dispatchAndCapture());
     }
 
     public static function supportedMethods(): array
@@ -100,15 +117,10 @@ final class RouterTest extends TestCase
         ];
     }
 
-    private function createRouter(): Router
-    {
-        return new Router(new RouteCollection(), new RouteMatcher());
-    }
-
-    private function dispatchAndCapture(Router $router): string
+    private function dispatchAndCapture(): string
     {
         ob_start();
-        $router->dispatch();
+        Dispatcher::dispatch();
 
         return ob_get_clean();
     }

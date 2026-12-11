@@ -31,7 +31,7 @@ class Page
         } 
 
         if(
-            pathinfo($path, PATHINFO_EXTENSION) !== 'php' &&v // -> Verifica se é php
+            pathinfo($path, PATHINFO_EXTENSION) !== 'php' && // -> Verifica se é php
             pathinfo($path, PATHINFO_EXTENSION) !== 'html' // -> Verifica se é html
         ){
             throw new InvalidFileExtensionException();
