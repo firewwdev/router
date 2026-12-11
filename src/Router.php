@@ -77,9 +77,9 @@ class Router
     }
 
     // -> Retorna a instância do RouteCollection
-    public static function getRouteCollection()
+    public static function getRouteCollection(): RouteCollection
     {
-        return self::$routeCollection;
+        return self::$routeCollection ??= new RouteCollection();
     }
 
 }

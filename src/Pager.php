@@ -10,16 +10,11 @@ class Pager
 
     private static ?PageCollection $pageCollection = null;
 
-    public function __construct()
-    {
-        self::$pageCollection ??= new PageCollection();
-    }
-
-    public static function page(string $uri, string $page_content)
+    public static function page(string $uri, string $page_path)
     {
 
         // -> Cria um novo objeto do tipo Page
-        $page = new Page($uri, $page_content);
+        $page = new Page($uri, $page_path);
 
         // -> Adiciona a página no array de páginas do pageCollection
         self::getPageCollection() -> registerPage($page);
@@ -27,9 +22,9 @@ class Pager
     }
 
     // -> Retorna a instância do PageCollection
-    public static function getPageCollection()
+    public static function getPageCollection(): PageCollection
     {
-        return self::$pageCollection;
+        return self::$pageCollection ??= new PageCollection();
     }
 
 

@@ -2,9 +2,9 @@
 
 require_once __DIR__ . '/vendor/autoload.php';
 
-use Firewwdev\Router\Router;
-use Firewwdev\Router\Pager;
 use Firewwdev\Router\Dispatcher;
+use Firewwdev\Router\Pager;
+use Firewwdev\Router\Router;
 use Firewwdev\Router\Http\Response;
 
 class User
@@ -31,10 +31,6 @@ class User
 }
 
 $user = new User();
-
-new Pager();
-new Router();
-new Dispatcher();
 
 Pager::page('/home', __DIR__ . '/src/views/sitelegal.html');
 Router::get('/get', [$user, 'get']);

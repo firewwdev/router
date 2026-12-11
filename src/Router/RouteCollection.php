@@ -10,6 +10,7 @@ class RouteCollection
     // -> Adiciona a rota no array de rotas '$this -> routes[]'
     public function registerRoute(Route $route): void
     {
+
         $this -> routes[] = $route;
     }
 
