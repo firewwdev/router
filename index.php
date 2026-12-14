@@ -32,9 +32,9 @@ class User
 
 $user = new User();
 
-Pager::page('/home', __DIR__ . '/src/views/sitelegal.html');
+Pager::page('home', __DIR__ . '/src/views/sitelegal.html');
 
-Router::get('/oi', [$user, 'oi']);
+Router::get('oi', [$user, 'oi']);
 Router::post('/post', [$user, 'post']);
 Router::get('/nome/{nome}', [$user, 'nome']);
 

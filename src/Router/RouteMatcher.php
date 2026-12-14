@@ -9,7 +9,7 @@ use Firewwdev\Router\Exceptions\MethodNotAllowedException;
 class RouteMatcher
 {
 
-    public function matcher(array $routes): ?array
+    public function matcher(array $routes): mixed
     {
 
         $request_uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH); // Armazena a URI
@@ -69,7 +69,6 @@ class RouteMatcher
                 'parameters' => $parameters
             ];  
             
-
         }
 
         // -> Valida se a rota existe mas está com um método não permitido (Erro 405)

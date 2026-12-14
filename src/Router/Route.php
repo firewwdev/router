@@ -5,6 +5,10 @@ namespace Firewwdev\Router\Router;
 use Firewwdev\Router\Enums\HttpMethod;
 use Firewwdev\Router\Helper\UriHelper;
 
+// Exceptions
+use Firewwdev\Router\Exceptions\DuplicateParameterException;
+use Firewwdev\Router\Exceptions\InvalidRouteParameterException;
+
 class Route
 {
 
@@ -21,7 +25,7 @@ class Route
     )
     {
         $this -> method = $method;
-        $this -> uri = $uri;
+        $this -> uri = $this -> validateRoute($uri);
         $this -> handler = $handler;
         $this -> hasParameters = $this -> checkParameters(UriHelper::formatUri($uri));
     }
@@ -33,13 +37,72 @@ class Route
         foreach($uri as $path_segment){
 
             // Retorna true se o valor atual começa com '{' e termina com '}'
-            if(str_starts_with($path_segment, '{') && str_ends_with($path_segment, '}')){
+            if(UriHelper::isParameter($path_segment)){
                 return true;
             }
 
         }
 
         return false;
+
+    }
+
+    // -> Validação da rota
+    private function validateRoute(string $uri): string
+    {
+
+        $formated_uri = UriHelper::formatUri($uri);
+
+        if(!$this -> validateParameters($formated_uri)){
+            throw new InvalidRouteParameterException();
+        }
+
+        if(!$this -> validateDuplicateParameters($formated_uri)){
+            throw new DuplicateParameterException();
+        }
+
+        return $uri;
+
+    }
+
+    // -> Validação de parâmetro duplicado
+    private function validateDuplicateParameters(array $formated_uri): bool
+    {
+
+        // -> Atribui somente os parâmetros para a lista $parameters
+        $parameters = array_filter($formated_uri, fn($segment) => UriHelper::isParameter($segment));
+
+        // -> Valida se existem parâmetros duplicados
+        if(count($parameters) !== count(array_unique($parameters))){
+            return false;
+        }
+
+        return true;
+    }
+
+    // -> Validação de parâmetro inválido
+    private function validateParameters(array $formated_uri): bool
+    {
+        // -> Atribui somente os parâmetros para a lista $parameters
+        //$parameters = array_filter($formated_uri, fn($segment) => UriHelper::isParameter($segment));
+
+        foreach($formated_uri as $segment){
+
+            if(
+                !str_contains($segment, '{') &&
+                !str_contains($segment, '}')
+            ){
+                continue;
+            }
+
+            // -> Valida o parâmetro com expressão regular
+            if(!preg_match('/^\{[a-zA-Z_][a-zA-Z0-9_]*\}$/', $segment)){
+                return false;
+            }
+
+        }
+
+        return true;
 
     }
 

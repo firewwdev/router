@@ -3,6 +3,7 @@
 namespace Firewwdev\Router\Tests;
 
 use Firewwdev\Router\Enums\HttpMethod;
+use Firewwdev\Router\Exceptions\MethodNotAllowedException;
 use Firewwdev\Router\Router\Route;
 use Firewwdev\Router\Router\RouteMatcher;
 use PHPUnit\Framework\TestCase;
@@ -88,7 +89,7 @@ final class RouteMatcherTest
         self::assertSame([], $result['parameters']);
     }
 
-    public function testReturnsNullWhenRequestMethodDoesNotMatch(): void
+    public function testThrowsWhenRequestMethodDoesNotMatch(): void
     {
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $_SERVER['REQUEST_URI'] = '/search';
@@ -99,7 +100,8 @@ final class RouteMatcherTest
             static fn (): string => ''
         );
 
-        self::assertNull((new RouteMatcher())->matcher([$route]));
+        $this->expectException(MethodNotAllowedException::class);
+        (new RouteMatcher())->matcher([$route]);
     }
 
     public function testReturnsNullWhenRequestPathDoesNotMatch(): void
