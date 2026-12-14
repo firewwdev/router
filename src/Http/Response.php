@@ -2,6 +2,8 @@
 
 namespace Firewwdev\Router\Http;
 
+use JsonException;
+
 class Response
 {
 
@@ -18,7 +20,7 @@ class Response
     }
 
     // -> Envia a resposta para o cliente
-    public function send()
+    public function send(): void
     {
 
         http_response_code($this -> status_code);
@@ -35,7 +37,7 @@ class Response
     public static function html(string $html, int $status_code = 200): self
     {
 
-
+        // -> Retorna o próprio objeto response
         return new self(
             $status_code, 
             ['Content-Type' => 'text/html; charset=UTF-8'],
@@ -45,12 +47,21 @@ class Response
     }
 
     // -> Formato de resposta para JSON
-    public static function json(array $json_data, int $status_code = 200)
+    public static function json(array $json_data, int $status_code = 200): self
     {
 
+        // -> Transforma o dado recebido em formato json
+        $json_data = json_encode($json_data);
+
+        // -> Lança um exception caso ocorra um erro na codificação do json
+        if($json_data === false){
+            throw new JsonException(json_last_error_msg(), json_last_error());
+        }
+
+        // -> Retorna o próprio objeto response
         return new self(
             $status_code, 
-            ['Content-Type' => 'application/json'],
+            ['Content-Type' => 'application/json; charset=utf-8'],
             json_encode($json_data),
         );
 

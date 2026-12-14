@@ -4,7 +4,7 @@ namespace Firewwdev\Router\Exceptions;
 
 use Exception;
 
-class IdenticalUriException extends Exception
+class RouteCollisionException extends Exception
 {
     public function __construct()
     {

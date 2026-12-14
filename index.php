@@ -10,9 +10,9 @@ use Firewwdev\Router\Http\Response;
 class User
 {
 
-    public function get()
+    public function oi()
     {
-        return Response::json(['message' => 'ta maluco']);
+        return Response::html('oi tudo bem?');
     }
 
     public function post(): Response
@@ -32,8 +32,10 @@ class User
 
 $user = new User();
 
-Pager::page('/home', __DIR__ . '/src/views/sitelegal.htm');
-Router::get('/get', [$user, 'get']);
+Pager::page('/home', __DIR__ . '/src/views/sitelegal.html');
+
+Router::get('/oi', [$user, 'oi']);
 Router::post('/post', [$user, 'post']);
 Router::get('/nome/{nome}', [$user, 'nome']);
+
 Dispatcher::dispatch();

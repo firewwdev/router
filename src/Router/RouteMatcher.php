@@ -4,6 +4,8 @@ namespace Firewwdev\Router\Router;
 
 use Firewwdev\Router\Helper\UriHelper;
 
+use Firewwdev\Router\Exceptions\MethodNotAllowedException;
+
 class RouteMatcher
 {
 
@@ -14,35 +16,27 @@ class RouteMatcher
 
         $request_uri = explode('/', trim($request_uri, '/')); // Formata a URI em um array
 
+        $uri_match = false;
+
         foreach($routes as $routes_key => $routes_value){
             
             $route = $routes_value -> getFormatedUri($routes_value);
 
             $parameters = []; // -> Armazena os parâmetros da uri atual caso contenha
 
-            // Valida cada vez que o path_segment da Uri bate com o da rota
+            // -> Valida cada vez que o path_segment da Uri bate com o da rota
             $valido = 0;
 
+            if(count($request_uri) !== count($route)){
+                continue;
+            }
+
+            // -> Validação dos segmentos da rota com uri
             foreach($route as $route_key => $route_value){
-
-
-                // -> Valida se o método da requisição bate com o método registrado na rota
-                if($_SERVER['REQUEST_METHOD'] !== $routes_value -> getMethod() -> value){
-                    $valido = 0;
-                    continue;
-                } 
-
-                // -> Valida se a $request_uri é igual a $uri definida na rota
-                // true = retorna a própria rota
-                // false = retorna null
-                if(count($request_uri) !== count($route)){
-                    $valido = 0;
-                    continue;
-                }
                 
                 $request_uri_value = $request_uri[$route_key];
 
-                // Verifica se os parâmetros são iguais e pula caso o valor atual da rota definida seja um parâmetro, ex: {id}
+                // -> Verifica se os parâmetros são iguais e pula caso o valor atual da rota definida seja um parâmetro, ex: {id}
                 if(
                     $request_uri_value === $route_value ||
                     (str_starts_with($route_value, '{') && 
@@ -56,21 +50,31 @@ class RouteMatcher
                     
                 }
 
-                // -> Valida se todas as validações iguais tem o mesmo valor de segmentos da rota
-                if($valido === count($route)){
-
-                    // -> Retorna o objeto da rota e os parâmetros
-                    return [
-                        'route' => $routes_value,
-                        'parameters' => $parameters
-                    ]; 
-
-                }
-                
-                continue;
-
             }
 
+            if($valido !== count($route)){
+                continue;
+            }
+
+            $uri_match = true;
+
+            // -> Valida se o método da requisição bate com o método registrado na rota
+            if($_SERVER['REQUEST_METHOD'] !== $routes_value -> getMethod() -> value){
+                continue;
+            }
+
+            // -> Retorna o objeto da rota e os parâmetros
+            return [
+                'route' => $routes_value,
+                'parameters' => $parameters
+            ];  
+            
+
+        }
+
+        // -> Valida se a rota existe mas está com um método não permitido (Erro 405)
+        if($uri_match){
+            throw new MethodNotAllowedException;
         }
 
         return null; // -> Retorna null caso nenhuma rota seja válida.

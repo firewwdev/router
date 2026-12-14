@@ -14,7 +14,7 @@ use Firewwdev\Router\Http\Response;
 // Exceptions
 use Firewwdev\Router\Exceptions\RouteNotFoundException;
 use Firewwdev\Router\Exceptions\InvalidResponseTypeException;
-use Firewwdev\Router\Exceptions\IdenticalUriException;
+use Firewwdev\Router\Exceptions\RouteCollisionException;
 
 class Dispatcher
 {
@@ -46,9 +46,13 @@ class Dispatcher
         $route = $route_founded['route'] ?? null;
         $page = $page_founded['page'] ?? null;
 
-        // -> Valida se tem uma page e uma route com a mesma URI
-        if($route !== null && $page !== null){
-            throw new IdenticalUriException;
+        // -> Valida se tem uma page e uma route com a mesma URI e o mesmo método
+        if(
+            ($route !== null && $page !== null) && 
+            ($route -> getMethod() === $page -> getMethod()) &&
+            ($route -> getUri() === $page -> getUri())
+        ){
+            throw new RouteCollisionException();
         }
 
         $response = null;
