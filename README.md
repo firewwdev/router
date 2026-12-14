@@ -1,25 +1,30 @@
 # 🔀 Firewwdev Router
 
-Um roteador HTTP pequeno para PHP. Registra rotas e páginas, compara o método e o caminho da requisição e envia a resposta correspondente.
+Um roteador HTTP pequeno para PHP. O projeto registra rotas e páginas, identifica o método e o caminho da requisição e envia a resposta correspondente.
 
-## ✨ Funcionalidades
+## ✨ Estado atual
 
 - Rotas `GET`, `POST`, `PUT`, `PATCH` e `DELETE`.
-- Parâmetros em segmentos de rota, como `/usuarios/{id}`.
-- Páginas estáticas servidas por arquivos `.html` ou `.php` (somente `GET`).
+- Rotas estáticas e parâmetros dinâmicos, como `/usuarios/{id}`.
+- Validação de nomes de parâmetros e rejeição de parâmetros duplicados.
+- Captura de parâmetros e entrega deles ao callable registrado.
+- Comparação do método HTTP e do caminho da requisição.
+- Query string ignorada na comparação do caminho.
+- Exceção `405` quando o caminho existe, mas o método HTTP não é permitido.
+- Páginas estáticas servidas por arquivos `.html` ou `.php` em requisições `GET`.
 - Respostas HTML e JSON com status HTTP.
-- Exceções específicas para rota ausente, resposta inválida e problemas ao carregar páginas.
+- Exceções específicas para parâmetros, métodos, rotas, páginas e respostas.
 - Autoload PSR-4 via Composer.
 
 ## 📋 Requisitos
 
 - PHP `>= 8.1` e `< 9.0`.
 - Composer.
-- PHP `>= 8.4.1` para executar os testes com PHPUnit 13.
+- PHP compatível com PHPUnit 13 para executar a suíte de testes.
 
 ## 📦 Instalação
 
-### Como dependência Composer
+### Como dependência
 
 ```bash
 composer require fireww.dev/router
@@ -33,9 +38,9 @@ cd router
 composer install
 ```
 
-## 🚀 Uso
+## 🚀 Uso básico
 
-Registre as rotas e páginas antes de chamar `Dispatcher::dispatch()`. As coleções são inicializadas automaticamente; não é necessário instanciar `Router` ou `Pager`.
+Registre as rotas antes de chamar `Dispatcher::dispatch()`. Não é necessário instanciar `Router`, `Pager` ou `RouteCollection` manualmente.
 
 ```php
 <?php
@@ -44,123 +49,239 @@ require __DIR__ . '/vendor/autoload.php';
 
 use Firewwdev\Router\Dispatcher;
 use Firewwdev\Router\Http\Response;
-use Firewwdev\Router\Pager;
 use Firewwdev\Router\Router;
 
-final class UserController
-{
-    public function show(string $id): Response
-    {
-        return Response::json([
-            'id' => $id,
-            'name' => 'Gabriel',
-        ]);
-    }
-
-    public function create(): Response
-    {
-        return Response::json(['created' => true], 201);
-    }
-}
-
-$users = new UserController();
-
-Router::get('/usuarios/{id}', [$users, 'show']);
-Router::post('/usuarios', [$users, 'create']);
 Router::get('/status', static fn (): Response =>
     Response::json(['status' => 'ok'])
 );
 
-Pager::page('/ajuda', __DIR__ . '/views/ajuda.html');
+Router::get('/usuarios/{id}', static fn (string $id): Response =>
+    Response::json(['id' => $id])
+);
+
+Router::post('/usuarios', static fn (): Response =>
+    Response::json(['created' => true], 201)
+);
 
 Dispatcher::dispatch();
 ```
 
-O parâmetro da rota deve ter o mesmo nome do argumento do handler. Por exemplo, `{id}` é entregue ao argumento `$id`. A query string não faz parte da comparação do caminho: `/status?detalhado=1` corresponde a `/status`.
-
-### 📨 Respostas
-
-Todo handler de rota deve retornar um objeto `Response`. O dispatcher envia o status, os cabeçalhos e o corpo dessa resposta.
+Os métodos disponíveis são:
 
 ```php
-Response::html('<h1>Olá!</h1>');                 // HTML, status 200
-Response::html('<h1>Criado</h1>', 201);          // HTML, status 201
-Response::json(['status' => 'ok']);               // JSON, status 200
-Response::json(['error' => 'Inválido'], 422);     // JSON, status 422
+Router::get($uri, $handler);
+Router::post($uri, $handler);
+Router::put($uri, $handler);
+Router::patch($uri, $handler);
+Router::delete($uri, $handler);
 ```
 
-`Response::html()` define `Content-Type: text/html; charset=UTF-8`; `Response::json()` define `Content-Type: application/json`.
+## 🧩 Parâmetros de rota
 
-### 📄 Páginas
-
-`Pager::page()` associa um caminho de URL a um arquivo `.html` ou `.php`. Ao atender a URL, o Pager inclui o arquivo, captura o HTML gerado e o envia como resposta.
+Parâmetros são definidos entre chaves:
 
 ```php
+Router::get('/usuarios/{id}', static fn (string $id): Response =>
+    Response::json(['id' => $id])
+);
+```
+
+O nome do parâmetro deve:
+
+- Começar com uma letra ou `_`.
+- Conter apenas letras, números ou `_`.
+- Não ser repetido na mesma rota.
+
+Exemplos válidos:
+
+```php
+'/usuarios/{id}'
+'/usuarios/{user_id}'
+'/usuarios/{_id}'
+'/usuarios/{id123}'
+```
+
+Exemplos inválidos:
+
+```php
+'/usuarios/{}'
+'/usuarios/{1id}'
+'/usuarios/{user-id}'
+'/usuarios/{id'
+'/usuarios/id}'
+'/usuarios/{{id}}'
+'/usuarios/{id}/posts/{id}' // parâmetro duplicado
+```
+
+Rotas inválidas ou com parâmetros duplicados lançam `InvalidRouteParameterException` ou `DuplicateParameterException` durante a construção da rota.
+
+O parâmetro capturado é enviado ao handler pela mesma ordem em que aparece na URI:
+
+```php
+Router::get(
+    '/usuarios/{userId}/posts/{postId}',
+    static fn (string $userId, string $postId): Response =>
+        Response::json(['userId' => $userId, 'postId' => $postId])
+);
+```
+
+A query string não participa da correspondência:
+
+```text
+/status?detalhado=1
+```
+
+corresponde a:
+
+```text
+/status
+```
+
+## 📨 Respostas
+
+Todo handler de rota deve retornar um objeto `Response`.
+
+```php
+Response::html('<h1>Olá!</h1>');
+Response::html('<h1>Criado</h1>', 201);
+Response::json(['status' => 'ok']);
+Response::json(['error' => 'Inválido'], 422);
+```
+
+- `Response::html()` define `Content-Type: text/html; charset=UTF-8`.
+- `Response::json()` define `Content-Type: application/json`.
+- O segundo argumento informa o status HTTP.
+
+Se o handler retornar outro tipo, o dispatcher lança `InvalidResponseTypeException`.
+
+## 📄 Páginas
+
+`Pager::page()` associa uma URL estática a um arquivo `.html` ou `.php`. Páginas são atendidas apenas por `GET`.
+
+```php
+use Firewwdev\Router\Pager;
+
 Pager::page('/sobre', __DIR__ . '/views/sobre.html');
+Pager::page('/inicio', __DIR__ . '/views/inicio.php');
 ```
 
-Páginas PHP são executadas pelo servidor. Registre apenas arquivos confiáveis. Páginas são atendidas por `GET` e não aceitam parâmetros dinâmicos.
+Ao atender a URL, o Pager inclui o arquivo e envia o conteúdo como resposta HTML.
 
-## ⚠️ Tratamento de erros
+## ⚠️ Exceções
 
-O dispatcher não converte exceções automaticamente em respostas HTTP. A aplicação decide como apresentá-las. Uma rota ausente lança `RouteNotFoundException`; outros erros comuns incluem handler que não retorna `Response`, rota e página que correspondem à mesma requisição, arquivo inexistente ou extensão não suportada.
+O dispatcher não converte exceções automaticamente em respostas HTTP. A aplicação pode capturá-las e montar uma resposta apropriada.
+
+| Exceção | Situação |
+|---|---|
+| `RouteNotFoundException` | Nenhuma rota ou página corresponde à requisição |
+| `MethodNotAllowedException` | A rota existe, mas o método HTTP não corresponde |
+| `InvalidRouteParameterException` | Nome ou formato inválido em um parâmetro da rota |
+| `DuplicateParameterException` | O mesmo parâmetro aparece mais de uma vez na rota |
+| `InvalidResponseTypeException` | O handler não retornou `Response` |
+| `RouteCollisionException` | Rota e página têm método e URI idênticos |
+| `FileNotFoundException` | Arquivo da página não existe |
+| `InvalidFileExtensionException` | A página não possui extensão `.html` ou `.php` |
+
+Exemplo de tratamento:
 
 ```php
-use Firewwdev\Router\Exceptions\FileNotFoundException;
-use Firewwdev\Router\Exceptions\IdenticalUriException;
-use Firewwdev\Router\Exceptions\InvalidFileExtensionException;
+use Firewwdev\Router\Dispatcher;
 use Firewwdev\Router\Exceptions\InvalidResponseTypeException;
+use Firewwdev\Router\Exceptions\MethodNotAllowedException;
 use Firewwdev\Router\Exceptions\RouteNotFoundException;
 
 try {
     Dispatcher::dispatch();
 } catch (RouteNotFoundException $exception) {
-    Response::json(['error' => 'Rota não encontrada'], 404)->send();
-} catch (
-    InvalidResponseTypeException |
-    IdenticalUriException |
-    FileNotFoundException |
-    InvalidFileExtensionException $exception
-) {
-    error_log($exception->getMessage());
-    Response::json(['error' => 'Erro interno do servidor'], 500)->send();
+    http_response_code(404);
+    echo 'Rota não encontrada';
+} catch (MethodNotAllowedException $exception) {
+    http_response_code(405);
+    echo 'Método não permitido';
+} catch (InvalidResponseTypeException $exception) {
+    http_response_code(500);
+    echo 'Handler inválido';
 }
 ```
 
-Se uma rota e uma página corresponderem à mesma requisição, o dispatcher lança `IdenticalUriException`. Evite registrar padrões que possam se sobrepor.
+## ▶️ Executar os exemplos
 
-## ▶️ Executar o exemplo
-
-Na raiz do projeto:
+### Servidor da raiz
 
 ```bash
 php -S 127.0.0.1:8000 index.php
 ```
 
-O exemplo define:
+O [index.php](./index.php) atual demonstra rotas `GET` e `POST`, parâmetros e uma página HTML.
+
+### Demo de rotas
+
+```bash
+php -S 127.0.0.1:8000 demo/index.php
+```
+
+A demo cobre:
 
 | Método | Caminho | Resposta |
 |---|---|---|
-| `GET` | `/get` | JSON de exemplo |
-| `GET` | `/nome/Gabriel` | HTML com o nome escapado |
-| `POST` | `/post` | HTML de confirmação |
-| `GET` | `/home` | Página registrada pelo Pager |
+| `GET` | `/` | Página HTML |
+| `GET` | `/status` | JSON com status |
+| `GET` | `/usuarios/{id}` | JSON com o parâmetro capturado |
+| `POST` | `/usuarios` | JSON de criação |
+| `PUT` | `/usuarios/{id}` | JSON de atualização |
+| `PATCH` | `/usuarios/{id}` | JSON de alteração parcial |
+| `DELETE` | `/usuarios/{id}` | JSON de exclusão |
 
-Teste o endpoint POST:
+Exemplo:
 
 ```bash
-curl.exe -X POST http://127.0.0.1:8000/post
+curl.exe -X POST http://127.0.0.1:8000/usuarios
 ```
 
-> O Pager aceita `.html` e `.php`, mas não `.htm`. O arquivo registrado para `/home` no `index.php` deve usar uma extensão aceita.
+## 🧪 Testes automatizados
 
-## 🧪 Testes
-
-Instale as dependências de desenvolvimento e execute:
+Instale as dependências de desenvolvimento:
 
 ```bash
 composer install
-vendor/bin/phpunit
 ```
 
-> A suíte de testes ainda contém casos baseados numa API anterior; atualize-os para o dispatcher e o contrato de `Response` atuais antes de considerar o resultado da suíte como validação do comportamento presente.
+Execute toda a suíte:
+
+```bash
+vendor/bin/phpunit --configuration phpunit.xml
+```
+
+### Cobertura atual
+
+A suíte contém **29 testes e 43 assertions**, cobrindo:
+
+- Configuração e validação da classe `Route`.
+- Nomes válidos e inválidos de parâmetros.
+- Rejeição de parâmetros duplicados.
+- Execução de handlers correspondentes.
+- Entrega de parâmetros ao handler.
+- Rota estática com query string.
+- Falha quando o método HTTP não corresponde.
+- Falha quando o caminho não corresponde.
+- Métodos `GET`, `POST`, `PUT`, `PATCH` e `DELETE`.
+- Resposta rejeitada quando o handler não retorna `Response`.
+- Renderização de páginas HTML.
+
+## 📁 Estrutura principal
+
+```text
+src/
+├── Dispatcher.php
+├── Router.php
+├── Helper/
+├── Http/
+├── Pager/
+├── Router/
+└── Exceptions/
+tests/
+├── RouteTest.php
+├── RouteMatcherTest.php
+├── RouterTest.php
+└── PagerTest.php
+```
