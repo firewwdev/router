@@ -62,7 +62,7 @@ class Response
         return new self(
             $status_code, 
             ['Content-Type' => 'application/json; charset=utf-8'],
-            json_encode($json_data),
+            $json_data,
         );
 
     }

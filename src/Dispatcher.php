@@ -28,7 +28,7 @@ class Dispatcher
         $this -> pageMatcher = new PageMatcher();
     }
 
-    private function matcher(): mixed
+    private function matcher(): Response
     {
 
         $routes = Router::getRouteCollection() -> getRoutes();

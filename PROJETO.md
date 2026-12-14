@@ -11,17 +11,22 @@ O projeto é um pequeno router HTTP em PHP. Ele registra rotas com método, URI 
 
 ## Estrutura atual
 
-- `src/Route.php`: representa uma rota, valida parâmetros na URI e fornece método, URI, handler e segmentos formatados.
-- `src/RouteCollection.php`: mantém e retorna os objetos `Route` registrados.
-- `src/HttpMethod.php`: enum com os métodos `GET`, `POST`, `PUT`, `PATCH` e `DELETE`.
-- `src/RouteMatcher.php`: usa `REQUEST_METHOD` e o caminho de `REQUEST_URI`, reconhece segmentos dinâmicos como `{nome}` e retorna a rota com seus parâmetros.
-- `src/Response.php`: cria respostas HTML ou JSON, define status e cabeçalhos e envia o corpo ao cliente.
-- `src/Router.php`: expõe `get()`, `post()`, `put()`, `patch()` e `delete()`, executa `dispatch()` e exige que o handler retorne `Response`.
-- `src/Exceptions/`: contém exceções para rota não encontrada e tipo de resposta inválido.
-- `tests/RouteMatcherTest.php`: testa parâmetros entre rotas candidatas, múltiplos parâmetros, query string e caminhos/métodos sem correspondência.
-- `tests/RouterTest.php`: cobre execução do handler, passagem de parâmetros, rota não encontrada e métodos HTTP. Parte dos testes ainda usa handlers que retornam strings e precisa ser atualizada para o contrato atual de `Response`.
+- `src/Router/Route.php`: representa uma rota, valida parâmetros na URI e fornece método, URI, handler e segmentos formatados.
+- `src/Router/RouteCollection.php`: mantém e retorna os objetos `Route` registrados.
+- `src/Enums/HttpMethod.php`: enum com os métodos `GET`, `POST`, `PUT`, `PATCH` e `DELETE`.
+- `src/Router/RouteMatcher.php`: usa `REQUEST_METHOD` e o caminho de `REQUEST_URI`, reconhece segmentos dinâmicos como `{nome}` e retorna a rota com seus parâmetros.
+- `src/Http/Response.php`: cria respostas HTML ou JSON, define status e cabeçalhos e envia o corpo ao cliente.
+- `src/Router.php`: expõe `get()`, `post()`, `put()`, `patch()` e `delete()` e registra as rotas.
+- `src/Dispatcher.php`: encontra a rota ou página correspondente, executa o handler e envia o objeto `Response`.
+- `src/Pager.php`, `src/Pager/`: registram e encontram páginas estáticas.
+- `src/Exceptions/`: contém exceções específicas do router, das páginas e das respostas.
+- `tests/RouteTest.php`: valida configuração da rota, nomes válidos e inválidos de parâmetros e parâmetros duplicados.
+- `tests/RouteMatcherTest.php`: testa parâmetros entre rotas candidatas, múltiplos parâmetros, query string, método HTTP e caminhos sem correspondência.
+- `tests/RouterTest.php`: cobre execução do handler, passagem de parâmetros, rota não encontrada, resposta inválida e métodos HTTP.
+- `tests/PagerTest.php`: cobre a renderização de uma página HTML registrada.
 - `phpunit.xml`: configura o autoload e a pasta de testes do PHPUnit.
 - `index.php`: exemplo executável com rotas GET, POST e uma rota dinâmica.
+- `demo/index.php`: demonstra os métodos GET, POST, PUT, PATCH e DELETE.
 - `README.md`: explica instalação, uso, rotas de exemplo e execução dos testes.
 - `composer.json`: configura o autoload PSR-4, o autoload de testes e o PHPUnit como dependência de desenvolvimento.
 - `composer.lock`: registra as versões instaladas das dependências.
@@ -31,8 +36,14 @@ O projeto é um pequeno router HTTP em PHP. Ele registra rotas com método, URI 
 - O Composer configura o autoload das classes do projeto.
 - `RouteCollection::registerRoute()` registra objetos `Route`.
 - `Router` registra rotas GET, POST, PUT, PATCH e DELETE.
-- `Router` recebe `RouteCollection` e `RouteMatcher` por injeção no construtor.
+- `Router` mantém uma coleção estática de rotas.
 - `Route` detecta segmentos dinâmicos no formato `{nome}`.
+- `Route` valida o nome de cada parâmetro:
+  - começa com letra ou `_`;
+  - contém apenas letras, números ou `_`;
+  - não pode ser vazio ou malformado.
+- `Route` rejeita parâmetros repetidos na mesma URI com `DuplicateParameterException`.
+- `Route` lança `InvalidRouteParameterException` quando encontra um parâmetro com nome ou formato inválido.
 - `RouteMatcher` compara:
   - o método HTTP da requisição;
   - a quantidade de segmentos da URI;
@@ -46,6 +57,9 @@ O projeto é um pequeno router HTTP em PHP. Ele registra rotas com método, URI 
 - `Response::html()` cria respostas HTML e `Response::json()` cria respostas JSON. Ambas aceitam um status HTTP opcional, com `200` como padrão.
 - `Response::send()` envia o status, os cabeçalhos e o corpo.
 - Quando nenhuma rota corresponde, `dispatch()` lança `RouteNotFoundException`; a aplicação é responsável por capturar a exceção e enviar uma resposta (por exemplo, JSON com status 404).
+- Quando o caminho corresponde a uma rota, mas o método não corresponde, `RouteMatcher` lança `MethodNotAllowedException`.
+- `Pager` registra páginas estáticas para arquivos `.html` ou `.php`.
+- `Page::getHtml()` verifica existência e extensão do arquivo antes de incluir seu conteúdo.
 - O exemplo em `index.php` define:
   - `GET /get`: retorna JSON com status 200;
   - `POST /post`: retorna HTML;
@@ -85,19 +99,23 @@ Exemplos de responsabilidades:
 - Separação do caminho da query string em `RouteMatcher`.
 - Exemplo em `index.php` com handlers que retornam `Response`.
 - Comportamento de URI raiz e barras finais validado manualmente.
-- Todos os arquivos PHP principais passaram na verificação de sintaxe.
 - PHPUnit configurado para descobrir os testes na pasta `tests/`.
-- A suíte PHPUnit existente precisa ser alinhada ao contrato de `Response`: vários testes ainda esperam que handlers retornem strings e que a rota ausente defina diretamente o status 404.
+- Suíte atualizada e validada com 29 testes e 43 assertions.
+- Teste 405 corrigido para esperar `MethodNotAllowedException` quando o caminho existe com outro método HTTP.
+- Testes adicionados para validar nomes válidos e inválidos de parâmetros.
+- Testes adicionados para rejeitar parâmetros duplicados.
+- Teste do Pager isolado em processo separado para evitar que o tratamento de buffers afete a suíte principal.
 - PHPUnit 13.4.8 executado com PHP 8.4.25; essa versão do PHPUnit requer PHP 8.4.1 ou superior.
 
 ### Em andamento
 
-- Atualizar e ampliar os testes automatizados para as respostas HTML/JSON, status, cabeçalhos, handlers inválidos e exceção de rota não encontrada.
 - Definir o tratamento padrão de exceções na aplicação que consome a biblioteca.
 
 ## Próximos passos
 
-1. Atualizar os testes para validar o contrato atual de `Response`.
-2. Documentar ou fornecer um tratamento padrão para exceções de rota não encontrada.
-3. Implementar detecção de método não permitido com resposta 405 e cabeçalho `Allow`.
-4. Depois de estabilizar a versão básica, avaliar middleware e outras funcionalidades futuras.
+1. Adicionar testes para `Response::json()`.
+2. Adicionar testes para preservação de buffers externos.
+3. Definir precedência entre rotas estáticas e dinâmicas.
+4. Validar duplicidade de rotas.
+5. Adicionar o cabeçalho `Allow` ao tratamento de método não permitido.
+6. Depois de estabilizar a versão básica, avaliar middleware e outras funcionalidades futuras.

@@ -136,9 +136,4 @@ class Route
         return $this -> hasParameters;
     }
 
-    public function returnSelf()
-    {
-        return $this;
-    }
-
 }

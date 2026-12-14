@@ -23,7 +23,7 @@ class PageMatcher
 
 
                 // -> Valida se o método da requisição bate com o método registrado na rota
-                if($_SERVER['REQUEST_METHOD'] !== 'GET'){
+                if($_SERVER['REQUEST_METHOD'] !== $pages_value -> getMethod()){
                     $valido = 0;
                     continue;
                 } 

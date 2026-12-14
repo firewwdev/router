@@ -7,7 +7,7 @@ class UriHelper
 
     // -> Formata a URI inserida como parâmetro
     // Ex: localhost:8000/usuario/teste vira um array com {usuario, teste}
-    static function formatUri(string $uri): array
+    static public function formatUri(string $uri): array
     {
 
         // trim() -> Remove o '/' do início e fim da string
@@ -16,7 +16,7 @@ class UriHelper
 
     }
 
-    static function isParameter(string $value): bool
+    static public function isParameter(string $value): bool
     {
         if(str_starts_with($value, '{') && str_ends_with($value, '}')){
             return true;

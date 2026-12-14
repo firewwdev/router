@@ -9,7 +9,7 @@ use Firewwdev\Router\Exceptions\MethodNotAllowedException;
 class RouteMatcher
 {
 
-    public function matcher(array $routes): mixed
+    public function matcher(array $routes): ?array
     {
 
         $request_uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH); // Armazena a URI

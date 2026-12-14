@@ -42,6 +42,8 @@ class Page
             throw new InvalidFileExtensionException();
         }
 
+        $level = ob_get_level();
+
         // -> Inicia o buffer 
         ob_start();
 
@@ -51,12 +53,14 @@ class Page
             include $path; 
 
             // -> Retorna o conteúdo da página e apaga a o buffer
-            return ob_get_clean();
+            return (string) ob_get_clean();
 
         }finally{
 
-            // -> Limpa o buffer
-            ob_end_clean();
+            // -> Limpa os buffer criados depois do nível inicial $level
+            while(ob_get_level() > $level){
+               ob_end_clean(); 
+            }
 
         }
 
