@@ -35,6 +35,7 @@ $user = new User();
 Pager::page('home', __DIR__ . '/src/views/sitelegal.html');
 
 Router::get('oi', [$user, 'oi']);
+Router::get('oi', [$user, 'oi']);
 Router::post('/post', [$user, 'post']);
 Router::delete('/post', [$user, 'post']);
 Router::patch('/post', [$user, 'post']);

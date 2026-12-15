@@ -108,6 +108,7 @@ Exemplos de responsabilidades:
 - Testes adicionados para `Response::json()`: status padrão, status personalizado, corpo, cabeçalhos e erro de codificação.
 - Testes adicionados para preservar buffers externos existentes durante a renderização de páginas.
 - Testes adicionados para verificar duplicidade de rotas e permitir o mesmo URI em métodos diferentes.
+- `MethodNotAllowedException` recebe e expõe os métodos permitidos para a aplicação consumidor aplicar o cabeçalho `Allow` em respostas `405`.
 - Precedência entre rotas estáticas e dinâmicas implementada no dispatcher.
 - Testes adicionados para validar a precedência da rota estática nas duas ordens de registro.
 - Teste do Pager isolado em processo separado para evitar que o tratamento de buffers afete a suíte principal.
@@ -115,5 +116,4 @@ Exemplos de responsabilidades:
 
 ## Próximos passos
 
-1. Fazer `MethodNotAllowedException` informar os métodos permitidos para a aplicação consumidor capturar e aplicar o cabeçalho `Allow` na resposta `405`.
-2. Depois de estabilizar a versão básica, avaliar middleware e outras funcionalidades futuras.
+1. Depois de estabilizar a versão básica, avaliar middleware e outras funcionalidades futuras.

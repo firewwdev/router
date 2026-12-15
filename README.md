@@ -217,6 +217,8 @@ try {
 } catch (RouteNotFoundException $exception) {
     Response::json(['error' => $exception->getMessage()], 404)->send();
 } catch (MethodNotAllowedException $exception) {
+    header('Allow: ' . implode(', ', $exception->getAllowedMethods()));
+
     Response::json(['error' => $exception->getMessage()], 405)->send();
 } catch (
     InvalidResponseTypeException |

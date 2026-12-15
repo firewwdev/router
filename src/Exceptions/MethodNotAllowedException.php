@@ -16,10 +16,10 @@ class MethodNotAllowedException extends Exception
         return parent::__construct('Método HTTP não permitido.');
     }
 
-    // -> Retorna os métodos disponíveis da rota
-    public function getAllowedMethods()
+    // -> Retorna uma lista dos métodos disponíveis da rota
+    public function getAllowedMethods(): array
     {
-        $this -> allow_methods;
+        return $this -> allow_methods;
     }
 
 }

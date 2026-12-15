@@ -9,6 +9,6 @@ class RouteCollisionException extends Exception
 {
     public function __construct()
     {
-        return parent::__construct("Duas ou mais rotas com as mesma URI foram indêntificadas.");
+        return parent::__construct("Duas ou mais rotas parecidas foram idêntificadas.");
     }
 }

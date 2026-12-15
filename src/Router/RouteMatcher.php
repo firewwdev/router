@@ -74,8 +74,6 @@ class RouteMatcher
             
         }
 
-        var_dump($route_matched);
-
         // -> Valida se a rota existe mas está com um método não permitido (Erro 405)
         if($uri_match){
             throw new MethodNotAllowedException($route_matched);
