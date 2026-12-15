@@ -4,6 +4,7 @@ namespace Firewwdev\Router\Exceptions;
 
 use Exception;
 
+// Código HTTP sugerido pela aplicação: 500 Internal Server Error
 class RouteCollisionException extends Exception
 {
     public function __construct()

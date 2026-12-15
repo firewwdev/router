@@ -3,6 +3,8 @@
 namespace Firewwdev\Router\Exceptions;
 
 use Exception;
+
+// Código HTTP sugerido pela aplicação: 500 Internal Server Error
 class InvalidFileExtensionException extends Exception
 {
 

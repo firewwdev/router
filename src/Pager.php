@@ -2,6 +2,8 @@
 
 namespace Firewwdev\Router;
 
+
+// Dependências
 use Firewwdev\Router\Pager\Page;
 use Firewwdev\Router\Pager\PageCollection;
 

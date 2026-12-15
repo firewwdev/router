@@ -5,9 +5,7 @@ namespace Firewwdev\Router;
 // Dependências
 use Firewwdev\Router\Router;
 use Firewwdev\Router\Pager;
-use Firewwdev\Router\Router\RouteCollection;
 use Firewwdev\Router\Router\RouteMatcher;
-use Firewwdev\Router\Pager\PageCollection;
 use Firewwdev\Router\Pager\PageMatcher;
 use Firewwdev\Router\Http\Response;
 
@@ -32,6 +30,12 @@ class Dispatcher
     {
 
         $routes = Router::getRouteCollection() -> getRoutes();
+        
+        // -> Organiza a lista de rotas deixando as estáticas sendo as primeiras
+        usort($routes, function ($a, $b){
+            return $a -> getHasParameters() <=> $b -> getHasParameters();
+        });
+
         $pages = Pager::getPageCollection() -> getPages();
 
         $route_founded = $this -> routeMatcher -> matcher($routes) ?? null;

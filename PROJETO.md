@@ -100,22 +100,20 @@ Exemplos de responsabilidades:
 - Exemplo em `index.php` com handlers que retornam `Response`.
 - Comportamento de URI raiz e barras finais validado manualmente.
 - PHPUnit configurado para descobrir os testes na pasta `tests/`.
-- Suíte atualizada e validada com 29 testes e 43 assertions.
+- Suíte atualizada com 37 testes e 54 assertions.
 - Teste 405 corrigido para esperar `MethodNotAllowedException` quando o caminho existe com outro método HTTP.
 - Testes adicionados para validar nomes válidos e inválidos de parâmetros.
 - Testes adicionados para rejeitar parâmetros duplicados.
+- Documentado no README como aplicações consumidoras podem tratar exceções e escolher respostas HTTP.
+- Testes adicionados para `Response::json()`: status padrão, status personalizado, corpo, cabeçalhos e erro de codificação.
+- Testes adicionados para preservar buffers externos existentes durante a renderização de páginas.
+- Testes adicionados para verificar duplicidade de rotas e permitir o mesmo URI em métodos diferentes.
+- Precedência entre rotas estáticas e dinâmicas implementada no dispatcher.
+- Testes adicionados para validar a precedência da rota estática nas duas ordens de registro.
 - Teste do Pager isolado em processo separado para evitar que o tratamento de buffers afete a suíte principal.
 - PHPUnit 13.4.8 executado com PHP 8.4.25; essa versão do PHPUnit requer PHP 8.4.1 ou superior.
 
-### Em andamento
-
-- Definir o tratamento padrão de exceções na aplicação que consome a biblioteca.
-
 ## Próximos passos
 
-1. Adicionar testes para `Response::json()`.
-2. Adicionar testes para preservação de buffers externos.
-3. Definir precedência entre rotas estáticas e dinâmicas.
-4. Validar duplicidade de rotas.
-5. Adicionar o cabeçalho `Allow` ao tratamento de método não permitido.
-6. Depois de estabilizar a versão básica, avaliar middleware e outras funcionalidades futuras.
+1. Fazer `MethodNotAllowedException` informar os métodos permitidos para a aplicação consumidor capturar e aplicar o cabeçalho `Allow` na resposta `405`.
+2. Depois de estabilizar a versão básica, avaliar middleware e outras funcionalidades futuras.

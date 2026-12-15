@@ -18,6 +18,8 @@ class RouteMatcher
 
         $uri_match = false;
 
+        $route_matched = [];
+
         foreach($routes as $routes_key => $routes_value){
             
             $route = $routes_value -> getFormatedUri($routes_value);
@@ -52,14 +54,15 @@ class RouteMatcher
 
             }
 
-            if($valido !== count($route)){
+            if($valido === count($route)){
+                $uri_match = true;
+            }else{
                 continue;
             }
 
-            $uri_match = true;
-
             // -> Valida se o método da requisição bate com o método registrado na rota
             if($_SERVER['REQUEST_METHOD'] !== $routes_value -> getMethod() -> value){
+                $route_matched[] = $routes_value -> getMethod() -> value;
                 continue;
             }
 
@@ -71,9 +74,11 @@ class RouteMatcher
             
         }
 
+        var_dump($route_matched);
+
         // -> Valida se a rota existe mas está com um método não permitido (Erro 405)
         if($uri_match){
-            throw new MethodNotAllowedException;
+            throw new MethodNotAllowedException($route_matched);
         }
 
         return null; // -> Retorna null caso nenhuma rota seja válida.

@@ -25,6 +25,10 @@ class Response
 
         http_response_code($this -> status_code);
 
+        if($this -> status_code === 405){
+            header('Allow: ');
+        }
+
         foreach($this -> headers as $header_key => $header_value){
             header("$header_key: $header_value");
         }

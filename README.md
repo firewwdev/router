@@ -182,25 +182,53 @@ O dispatcher não converte exceções automaticamente em respostas HTTP. A aplic
 | `FileNotFoundException` | Arquivo da página não existe |
 | `InvalidFileExtensionException` | A página não possui extensão `.html` ou `.php` |
 
-Exemplo de tratamento:
+### Tratando exceções na aplicação
+
+A biblioteca lança exceções, mas não define automaticamente como a aplicação deve convertê-las em respostas HTTP. Os códigos e o formato abaixo são apenas um exemplo; cada aplicação pode escolher o comportamento adequado.
+
+| Exceção | Código HTTP sugerido | Resposta sugerida |
+|---|---:|---|
+| `RouteNotFoundException` | `404 Not Found` | Rota não encontrada |
+| `MethodNotAllowedException` | `405 Method Not Allowed` | Método HTTP não permitido |
+| `InvalidResponseTypeException` | `500 Internal Server Error` | O handler retornou um tipo inválido |
+| `InvalidRouteParameterException` | `500 Internal Server Error` | O parâmetro da rota é inválido |
+| `DuplicateParameterException` | `500 Internal Server Error` | A rota contém parâmetros duplicados |
+| `RouteCollisionException` | `500 Internal Server Error` | Existe uma colisão entre rota e página |
+| `FileNotFoundException` | `500 Internal Server Error` | Arquivo da página não encontrado |
+| `InvalidFileExtensionException` | `500 Internal Server Error` | Extensão de página inválida |
+
+Exemplo com respostas JSON:
 
 ```php
 use Firewwdev\Router\Dispatcher;
+use Firewwdev\Router\Exceptions\DuplicateParameterException;
+use Firewwdev\Router\Exceptions\FileNotFoundException;
+use Firewwdev\Router\Exceptions\InvalidFileExtensionException;
 use Firewwdev\Router\Exceptions\InvalidResponseTypeException;
+use Firewwdev\Router\Exceptions\InvalidRouteParameterException;
 use Firewwdev\Router\Exceptions\MethodNotAllowedException;
+use Firewwdev\Router\Exceptions\RouteCollisionException;
 use Firewwdev\Router\Exceptions\RouteNotFoundException;
+use Firewwdev\Router\Http\Response;
+use Throwable;
 
 try {
     Dispatcher::dispatch();
 } catch (RouteNotFoundException $exception) {
-    http_response_code(404);
-    echo 'Rota não encontrada';
+    Response::json(['error' => $exception->getMessage()], 404)->send();
 } catch (MethodNotAllowedException $exception) {
-    http_response_code(405);
-    echo 'Método não permitido';
-} catch (InvalidResponseTypeException $exception) {
-    http_response_code(500);
-    echo 'Handler inválido';
+    Response::json(['error' => $exception->getMessage()], 405)->send();
+} catch (
+    InvalidResponseTypeException |
+    InvalidRouteParameterException |
+    DuplicateParameterException |
+    RouteCollisionException |
+    FileNotFoundException |
+    InvalidFileExtensionException $exception
+) {
+    Response::json(['error' => $exception->getMessage()], 500)->send();
+} catch (Throwable $exception) {
+    Response::json(['error' => 'Erro interno do servidor'], 500)->send();
 }
 ```
 

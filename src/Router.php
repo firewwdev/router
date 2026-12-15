@@ -8,7 +8,6 @@ namespace Firewwdev\Router;
 use Firewwdev\Router\Enums\HttpMethod;
 use Firewwdev\Router\Router\Route;
 use Firewwdev\Router\Router\RouteCollection;
-use Firewwdev\Router\Dispatcher; 
 
 class Router
 {

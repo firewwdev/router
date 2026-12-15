@@ -106,6 +106,38 @@ final class RouterTest extends TestCase
         self::assertSame($requestMethod, $this->dispatchAndCapture());
     }
 
+    public function testStaticRouteHasPrecedenceWhenRegisteredAfterDynamicRoute(): void
+    {
+        $_SERVER['REQUEST_URI'] = '/test-precedence/new';
+
+        Router::get(
+            '/test-precedence/{id}',
+            static fn (string $id): Response => Response::html("dynamic:{$id}")
+        );
+        Router::get(
+            '/test-precedence/new',
+            static fn (): Response => Response::html('static')
+        );
+
+        self::assertSame('static', $this->dispatchAndCapture());
+    }
+
+    public function testStaticRouteHasPrecedenceWhenRegisteredBeforeDynamicRoute(): void
+    {
+        $_SERVER['REQUEST_URI'] = '/test-precedence-before/new';
+
+        Router::get(
+            '/test-precedence-before/new',
+            static fn (): Response => Response::html('static')
+        );
+        Router::get(
+            '/test-precedence-before/{id}',
+            static fn (string $id): Response => Response::html("dynamic:{$id}")
+        );
+
+        self::assertSame('static', $this->dispatchAndCapture());
+    }
+
     public static function supportedMethods(): array
     {
         return [
